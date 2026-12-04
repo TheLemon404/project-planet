@@ -1,0 +1,8 @@
+{
+  "dev": {
+    "run": "echo 'need to create C++ client project'"
+  },
+  "database": "project-expanse-jdkbr",
+  "server": "maincloud",
+  "module-path": "./spacetimedb"
+}
