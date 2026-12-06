@@ -1,6 +1,13 @@
 #pragma once
 
+#include "SDL3/SDL_gpu.h"
+#include "SDL3/SDL_video.h"
 #include <SDL3/SDL.h>
+
+struct RendererContext {
+  SDL_Window *window;
+  SDL_GPUDevice *device;
+};
 
 struct RendererSettings {
   bool anti_aliasing = false;
@@ -8,9 +15,12 @@ struct RendererSettings {
 
 class Renderer {
   const RendererSettings settings;
+  RendererContext context;
 
 public:
-  Renderer(const RendererSettings settings);
+  Renderer(const RendererSettings settings)
+      : settings(settings), context({nullptr, nullptr}) {};
 
-  void init();
+  void init(SDL_Window *window);
+  void dispose();
 };
