@@ -1,0 +1,22 @@
+[
+	{
+		"label": "CMake Configure Desktop",
+		"command": "cmake",
+		"args": ["-DCMAKE_BUILD_TYPE=Debug", "-G", "Ninja", "-B", "build"],
+		"cwd": "$ZED_WORKTREE_ROOT/client",
+		"use_new_terminal": false,
+	},
+	{
+		"label": "Build Desktop",
+		"command": "cmake",
+		"args": ["--build", "build", "--target", "project-planet-client"],
+		"cwd": "$ZED_WORKTREE_ROOT/client",
+		"use_new_terminal": false,
+	},
+	{
+		"label": "Run Desktop",
+		"command": "./build/project-planet-client.exe",
+		"cwd": "$ZED_WORKTREE_ROOT/client",
+		"use_new_terminal": false,
+	},
+]

@@ -1,0 +1,3 @@
+[submodule "client/vendor/sdl3"]
+	path = client/vendor/sdl3
+	url = https://github.com/libsdl-org/SDL.git

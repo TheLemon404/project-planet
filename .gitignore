@@ -1,5 +1,8 @@
 target
 
 .DS_Store
+.cache
 
 spacetime.local.json
+
+client/build
