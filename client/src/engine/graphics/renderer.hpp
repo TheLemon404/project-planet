@@ -22,5 +22,6 @@ public:
       : settings(settings), context({nullptr, nullptr}) {};
 
   void init(SDL_Window *window);
+  void render();
   void dispose();
 };

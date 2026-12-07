@@ -12,7 +12,9 @@ void App::init(const char *windowTitle) {
   context.renderer.init(context.window);
 }
 
-void App::iterate() {}
+void App::iterate() {
+	context.renderer.render();
+}
 
 SDL_AppResult App::handleEvent(SDL_Event &event) {
   if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
