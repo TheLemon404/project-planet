@@ -1,7 +1,8 @@
 #include "buffer.hpp"
 #include "SDL3/SDL_gpu.h"
 #include "SDL3/SDL_stdinc.h"
-#include "renderer.hpp"
+
+using namespace Engine;
 
 GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext) : size(size), rendererContext(rendererContext) {
 	SDL_GPUBufferCreateInfo bufferInfo{};

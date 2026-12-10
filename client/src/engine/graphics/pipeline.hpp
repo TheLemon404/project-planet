@@ -4,6 +4,8 @@
 #include "context.hpp"
 #include "shader.hpp"
 
+namespace Engine {
+
 class RenderPipeline {
 	SDL_GPUGraphicsPipeline* handle;
 	RendererContext& rendererContext;	
@@ -16,3 +18,5 @@ class RenderPipeline {
 
 		SDL_GPUGraphicsPipeline* getHandle() { return handle; }
 };
+
+}

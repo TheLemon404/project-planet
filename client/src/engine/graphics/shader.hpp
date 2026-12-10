@@ -3,6 +3,8 @@
 #include "SDL3/SDL_gpu.h"
 #include "context.hpp"
 
+namespace Engine {
+	
 enum class ShaderType {
 	VERTEX,
 	FRAGMENT,
@@ -22,3 +24,5 @@ class Shader {
 
 		SDL_GPUShader* getHandle() { return handle; }
 };
+
+}

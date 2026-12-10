@@ -4,6 +4,8 @@
 #include "geometry.hpp"
 #include <cstddef>
 
+using namespace Engine;
+
 RenderPipeline::RenderPipeline(RendererContext& rendererContext, Shader& vertexShader, Shader& fragmentShader) : rendererContext(rendererContext) {
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.vertex_shader = vertexShader.getHandle();

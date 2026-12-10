@@ -4,6 +4,8 @@
 #include "engine/graphics/renderer.hpp"
 #include <SDL3/SDL.h>
 
+using namespace Engine;
+
 struct AppContext {
   SDL_Window *window;
   Renderer renderer;

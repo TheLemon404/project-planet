@@ -2,11 +2,21 @@
 #include "SDL3/SDL_gpu.h"
 #include "SDL3/SDL_iostream.h"
 #include "SDL3/SDL_stdinc.h"
+
+#include <spirv_reflect.h>
 #include <cstdint>
+
+using namespace Engine;
 
 Shader::Shader(RendererContext& rendererContext, const ShaderType type, const char *shaderPath) : rendererContext(rendererContext), type(type) {
 	size_t shaderCodeSize;
 	void* shaderCode = SDL_LoadFile(shaderPath, &shaderCodeSize);
+
+	SpvReflectShaderModule reflectionModule;
+	SpvReflectResult reflectionResult = spvReflectCreateShaderModule(shaderCodeSize, shaderCode, &reflectionModule);
+	if(reflectionResult != SPV_REFLECT_RESULT_SUCCESS) {
+		
+	}
 
 	SDL_GPUShaderCreateInfo shaderInfo{};
 	shaderInfo.code = (uint8_t*)shaderCode;

@@ -7,7 +7,8 @@
 #include "context.hpp"
 #include "pipeline.hpp"
 
-
+namespace Engine {
+	
 struct RendererSettings {
   bool anti_aliasing = false;
 };
@@ -29,3 +30,5 @@ public:
 
   const RendererContext& getContext() { return context; }
 };
+
+}

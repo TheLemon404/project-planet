@@ -6,6 +6,8 @@
 #include "shader.hpp"
 #include <stdio.h>
 
+using namespace Engine;
+
 // a list of vertices
 static Vertex vertices[]
 {

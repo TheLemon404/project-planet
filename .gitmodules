@@ -4,3 +4,9 @@
 [submodule "client/vendor/glm"]
 	path = client/vendor/glm
 	url = https://github.com/g-truc/glm.git
+[submodule "client/vendor/spirv-reflect"]
+	path = client/vendor/spirv-reflect
+	url = https://github.com/KhronosGroup/SPIRV-Reflect.git
+[submodule "client/vendor/spdlog"]
+	path = client/vendor/spdlog
+	url = https://github.com/gabime/spdlog.git

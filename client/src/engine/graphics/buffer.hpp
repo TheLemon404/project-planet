@@ -5,6 +5,8 @@
 
 #include "context.hpp"
 
+namespace Engine {
+
 class GPUBuffer {
 	size_t size;
 	SDL_GPUBuffer* handle;
@@ -20,3 +22,5 @@ public:
 
 	SDL_GPUBuffer* getHandle() { return handle; }
 };
+
+}
