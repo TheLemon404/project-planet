@@ -2,6 +2,8 @@
 #include "SDL3/SDL_gpu.h"
 #include "context.hpp"
 #include "geometry.hpp"
+#include "../core/logging.hpp"
+
 #include <cstddef>
 
 using namespace Engine;
@@ -45,9 +47,7 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, Shader& vertexS
 	pipelineInfo.target_info.color_target_descriptions = colorTargetDesc;
 
 	handle = SDL_CreateGPUGraphicsPipeline(rendererContext.device, &pipelineInfo);
-	if (!handle) {
-		//throw error here
-	}
+	ENGINE_ASSERT(handle);
 
 	vertexShader.release();
 	fragmentShader.release();

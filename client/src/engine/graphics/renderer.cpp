@@ -4,6 +4,8 @@
 #include "geometry.hpp"
 #include "pipeline.hpp"
 #include "shader.hpp"
+#include "../core/logging.hpp"
+
 #include <stdio.h>
 
 using namespace Engine;
@@ -20,13 +22,9 @@ static Vertex vertices[]
 void Renderer::init(SDL_Window *window) {
 	context.window = window;
 	context.device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true, NULL);
-	if (!context.device) {
-	// todo throw error
-	}
+	ENGINE_ASSERT(context.device);
 
-	if (!SDL_ClaimWindowForGPUDevice(context.device, context.window)) {
-	// todo throw error
-	}
+	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
 
 	Shader vertexShader = Shader(context, ShaderType::VERTEX, "assets/shaders/vertex.spv");
 	Shader fragmentShader = Shader(context, ShaderType::FRAGMENT, "assets/shaders/fragment.spv");

@@ -1,6 +1,7 @@
 #include "buffer.hpp"
 #include "SDL3/SDL_gpu.h"
 #include "SDL3/SDL_stdinc.h"
+#include "../core/logging.hpp"
 
 using namespace Engine;
 
@@ -10,18 +11,15 @@ GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext) : size(size)
 	bufferInfo.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
 	handle = SDL_CreateGPUBuffer(rendererContext.device, &bufferInfo);
 	
-	if (!handle) {
-		//throw error here
-	}
+	ENGINE_ASSERT(handle);
 
 	SDL_GPUTransferBufferCreateInfo transferBufferInfo{};
 	transferBufferInfo.size = size;
 	transferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
 	
 	transferBuffer = SDL_CreateGPUTransferBuffer(rendererContext.device, &transferBufferInfo);
-	if (!transferBuffer) {
-		//throw error here
-	}
+	
+	ENGINE_ASSERT(transferBuffer);
 }
 
 GPUBuffer::~GPUBuffer() {
@@ -30,20 +28,16 @@ GPUBuffer::~GPUBuffer() {
 
 void GPUBuffer::upload(void* data, size_t size) {
 	void* gpuAllocatedData = SDL_MapGPUTransferBuffer(rendererContext.device, transferBuffer, false);
-	if (!gpuAllocatedData) {
-		//throw error here
-	}
+	ENGINE_ASSERT(gpuAllocatedData);
+	
 	SDL_memcpy(gpuAllocatedData, data, size);
 	SDL_UnmapGPUTransferBuffer(rendererContext.device, transferBuffer);
 
 	SDL_GPUCommandBuffer* commandBuffer = SDL_AcquireGPUCommandBuffer(rendererContext.device);
-	if (!commandBuffer) {
-		//throw error here
-	}
+	ENGINE_ASSERT(commandBuffer);
+	
 	SDL_GPUCopyPass* copyPass = SDL_BeginGPUCopyPass(commandBuffer);
-	if (!copyPass) {
-		//throw error here
-	}
+	ENGINE_ASSERT(copyPass);
 
 	SDL_GPUTransferBufferLocation location{};
 	location.transfer_buffer = transferBuffer;

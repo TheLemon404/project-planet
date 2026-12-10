@@ -1,0 +1,16 @@
+#pragma once
+
+#include <spdlog.h>
+#include <iostream>
+
+#define INIT_LOGGING() spdlog::set_level(spdlog::level::debug);
+
+#define ENGINE_LOG_DEBUG(msg, ...) spdlog::debug(msg, __VA_ARGS__)
+#define ENGINE_LOG_INFO(msg, ...) spdlog::info(msg, __VA_ARGS__)
+#define ENGINE_LOG_WARN(msg, ...) spdlog::warn(msg, __VA_ARGS__)
+#define ENGINE_LOG_ERROR(msg, ...) spdlog::error(msg, __VA_ARGS__)
+
+#define ENGINE_ASSERT(condition) if (!(condition)) { \
+	ENGINE_LOG_ERROR("Assertion failed: {}", #condition); \
+	throw std::runtime_error("Assertion failed: " #condition); \
+}
