@@ -20,4 +20,6 @@ class Shader {
 		void release();
 		
 		static Shader create(Renderer& renderer, const ShaderType type, const char* shaderPath);
+
+		SDL_GPUShader* getHandle() { return handle; }
 };
