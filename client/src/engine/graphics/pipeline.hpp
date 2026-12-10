@@ -8,11 +8,11 @@ class RenderPipeline {
 	SDL_GPUGraphicsPipeline* handle;
 	Renderer& renderer;	
 
-	RenderPipeline(Renderer& renderer, SDL_GPUGraphicsPipeline* handle) : 
-		renderer(renderer), handle(handle) {}
-	~RenderPipeline() { release(); }
-
 	public:
-		static RenderPipeline create(Renderer& renderer, Shader& vertexShader, Shader& fragmentShader);
+		RenderPipeline(Renderer& renderer, Shader& vertexShader, Shader& fragmentShader);
+		~RenderPipeline() { release(); }
+
 		void release();
+
+		SDL_GPUGraphicsPipeline* getHandle() { return handle; }
 };

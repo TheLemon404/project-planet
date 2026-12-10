@@ -17,6 +17,8 @@ class Renderer {
   const RendererSettings settings;
   RendererContext context;
 
+  void* testPipeline = nullptr;
+
 public:
   Renderer(const RendererSettings settings)
       : settings(settings), context({nullptr, nullptr}) {};

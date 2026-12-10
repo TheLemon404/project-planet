@@ -3,20 +3,16 @@
 #include "SDL3/SDL_stdinc.h"
 #include "renderer.hpp"
 
-GPUBuffer GPUBuffer::create(size_t size, Renderer& renderer) {
+GPUBuffer::GPUBuffer(size_t size, Renderer& renderer) : size(size), renderer(renderer) {
 	SDL_GPUBufferCreateInfo bufferInfo{};
 	bufferInfo.size = size;
 	bufferInfo.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
-	SDL_GPUBuffer* buffer = SDL_CreateGPUBuffer(renderer.getContext().device, &bufferInfo);
+	handle = SDL_CreateGPUBuffer(renderer.getContext().device, &bufferInfo);
 	
-	if (!buffer) {
+	if (!handle) {
 		//throw error here
 	}
 
-	return GPUBuffer(size, buffer, renderer);
-}
-
-GPUBuffer::GPUBuffer(size_t size, SDL_GPUBuffer* handle, Renderer& renderer) : size(size), handle(handle), renderer(renderer) {
 	SDL_GPUTransferBufferCreateInfo transferBufferInfo{};
 	transferBufferInfo.size = size;
 	transferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;

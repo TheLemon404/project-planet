@@ -11,15 +11,13 @@ class Shader {
 	private:
 		Renderer& renderer;
 		SDL_GPUShader* handle;
-		
-		Shader(Renderer& renderer, SDL_GPUShader* handle, const ShaderType type) : renderer(renderer), handle(handle), type(type) {};
-		~Shader();
-		
+				
 	public:
+		Shader(Renderer& renderer, const ShaderType type, const char* shaderPath);
+		~Shader() { release(); }
+
 		const ShaderType type;
 		void release();
-		
-		static Shader create(Renderer& renderer, const ShaderType type, const char* shaderPath);
 
 		SDL_GPUShader* getHandle() { return handle; }
 };

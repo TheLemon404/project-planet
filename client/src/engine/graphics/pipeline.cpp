@@ -3,7 +3,7 @@
 #include "geometry.hpp"
 #include <cstddef>
 
-RenderPipeline RenderPipeline::create(Renderer& renderer, Shader& vertexShader, Shader& fragmentShader) {
+RenderPipeline::RenderPipeline(Renderer& renderer, Shader& vertexShader, Shader& fragmentShader) : renderer(renderer) {
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.vertex_shader = vertexShader.getHandle();
 	pipelineInfo.fragment_shader = fragmentShader.getHandle();
@@ -41,15 +41,13 @@ RenderPipeline RenderPipeline::create(Renderer& renderer, Shader& vertexShader, 
 	pipelineInfo.target_info.num_color_targets = 1;
 	pipelineInfo.target_info.color_target_descriptions = colorTargetDesc;
 
-	SDL_GPUGraphicsPipeline* handle = SDL_CreateGPUGraphicsPipeline(renderer.getContext().device, &pipelineInfo);
+	handle = SDL_CreateGPUGraphicsPipeline(renderer.getContext().device, &pipelineInfo);
 	if (!handle) {
 		//throw error here
 	}
 
 	vertexShader.release();
 	fragmentShader.release();
-
-	return RenderPipeline(renderer, handle);
 }
 
 void RenderPipeline::release() {

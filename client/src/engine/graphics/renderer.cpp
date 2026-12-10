@@ -1,5 +1,7 @@
 #include "renderer.hpp"
 #include "SDL3/SDL_gpu.h"
+#include "pipeline.hpp"
+#include "shader.hpp"
 #include <stdio.h>
 
 void Renderer::init(SDL_Window *window) {
@@ -12,6 +14,11 @@ void Renderer::init(SDL_Window *window) {
 	if (!SDL_ClaimWindowForGPUDevice(context.device, context.window)) {
 	// todo throw error
 	}
+
+	Shader vertexShader = Shader(*this, ShaderType::VERTEX, "assets/shaders/vertex.spv");
+	Shader fragmentShader = Shader(*this, ShaderType::FRAGMENT, "assets/shaders/fragment.spv");
+
+	testPipeline = new RenderPipeline(*this, vertexShader, fragmentShader);
 }
 
 void Renderer::render() {
@@ -37,6 +44,9 @@ void Renderer::render() {
 		SDL_SubmitGPUCommandBuffer(commandBuffer);
 		return;
 	}
+
+	SDL_BindGPUGraphicsPipeline(renderPass, ((RenderPipeline*)testPipeline)->getHandle());
+	
 	//drawing logic here
 	SDL_EndGPURenderPass(renderPass);
 	
