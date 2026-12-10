@@ -1,18 +1,18 @@
 #pragma once
 
 #include <cstddef>
+#include <SDL3/SDL_gpu.h>
 
-#include "SDL3/SDL_gpu.h"
-#include "renderer.hpp"
+#include "context.hpp"
 
 class GPUBuffer {
 	size_t size;
 	SDL_GPUBuffer* handle;
 	SDL_GPUTransferBuffer* transferBuffer;
-	Renderer& renderer;
+	RendererContext& rendererContext;
 	
 public:
-	GPUBuffer(size_t size, Renderer& renderer);
+	GPUBuffer(size_t size, RendererContext& rendererContext);
 	~GPUBuffer();
 
 	void upload(void* data, size_t size);

@@ -26,12 +26,12 @@ void Renderer::init(SDL_Window *window) {
 	// todo throw error
 	}
 
-	Shader vertexShader = Shader(*this, ShaderType::VERTEX, "assets/shaders/vertex.spv");
-	Shader fragmentShader = Shader(*this, ShaderType::FRAGMENT, "assets/shaders/fragment.spv");
+	Shader vertexShader = Shader(context, ShaderType::VERTEX, "assets/shaders/vertex.spv");
+	Shader fragmentShader = Shader(context, ShaderType::FRAGMENT, "assets/shaders/fragment.spv");
 
-	testPipeline = new RenderPipeline(*this, vertexShader, fragmentShader);
-	testBuffer = new GPUBuffer(sizeof(Vertex) * 3, *this);
-	((GPUBuffer*)testBuffer)->upload(vertices, sizeof(Vertex) * 3);
+	testPipeline = new RenderPipeline(context, vertexShader, fragmentShader);
+	testBuffer = new GPUBuffer(sizeof(Vertex) * 3, context);
+	testBuffer->upload(vertices, sizeof(Vertex) * 3);
 }
 
 void Renderer::render() {
@@ -72,8 +72,8 @@ void Renderer::render() {
 }
 
 void Renderer::dispose() { 
-	delete (GPUBuffer*)testBuffer;
-	delete (RenderPipeline*)testPipeline;
+	delete testBuffer;
+	delete testPipeline;
 	
 	SDL_DestroyGPUDevice(context.device);
 }

@@ -1,7 +1,8 @@
 #pragma once
 
 #include "SDL3/SDL_gpu.h"
-#include "renderer.hpp"
+#include "context.hpp"
+
 enum class ShaderType {
 	VERTEX,
 	FRAGMENT,
@@ -9,11 +10,11 @@ enum class ShaderType {
 
 class Shader {
 	private:
-		Renderer& renderer;
+		RendererContext& rendererContext;
 		SDL_GPUShader* handle;
 				
 	public:
-		Shader(Renderer& renderer, const ShaderType type, const char* shaderPath);
+		Shader(RendererContext& rendererContext, const ShaderType type, const char* shaderPath);
 		~Shader() { release(); }
 
 		const ShaderType type;

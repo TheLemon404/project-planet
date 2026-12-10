@@ -4,7 +4,7 @@
 #include "SDL3/SDL_stdinc.h"
 #include <cstdint>
 
-Shader::Shader(Renderer &renderer, const ShaderType type, const char *shaderPath) : renderer(renderer), type(type) {
+Shader::Shader(RendererContext& rendererContext, const ShaderType type, const char *shaderPath) : rendererContext(rendererContext), type(type) {
 	size_t shaderCodeSize;
 	void* shaderCode = SDL_LoadFile(shaderPath, &shaderCodeSize);
 
@@ -21,7 +21,7 @@ Shader::Shader(Renderer &renderer, const ShaderType type, const char *shaderPath
 	shaderInfo.num_storage_textures = 0;
 	shaderInfo.num_uniform_buffers = 0;
 
-	handle = SDL_CreateGPUShader(renderer.getContext().device, &shaderInfo);
+	handle = SDL_CreateGPUShader(rendererContext.device, &shaderInfo);
 	SDL_free(shaderCode);
 	
 	if(!handle) {
@@ -31,7 +31,7 @@ Shader::Shader(Renderer &renderer, const ShaderType type, const char *shaderPath
 
 void Shader::release() {
 	if(handle) {
-		SDL_ReleaseGPUShader(renderer.getContext().device, handle);
+		SDL_ReleaseGPUShader(rendererContext.device, handle);
 		handle = nullptr;
 	}
 }

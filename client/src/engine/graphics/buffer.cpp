@@ -3,11 +3,11 @@
 #include "SDL3/SDL_stdinc.h"
 #include "renderer.hpp"
 
-GPUBuffer::GPUBuffer(size_t size, Renderer& renderer) : size(size), renderer(renderer) {
+GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext) : size(size), rendererContext(rendererContext) {
 	SDL_GPUBufferCreateInfo bufferInfo{};
 	bufferInfo.size = size;
 	bufferInfo.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
-	handle = SDL_CreateGPUBuffer(renderer.getContext().device, &bufferInfo);
+	handle = SDL_CreateGPUBuffer(rendererContext.device, &bufferInfo);
 	
 	if (!handle) {
 		//throw error here
@@ -17,7 +17,7 @@ GPUBuffer::GPUBuffer(size_t size, Renderer& renderer) : size(size), renderer(ren
 	transferBufferInfo.size = size;
 	transferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
 	
-	transferBuffer = SDL_CreateGPUTransferBuffer(renderer.getContext().device, &transferBufferInfo);
+	transferBuffer = SDL_CreateGPUTransferBuffer(rendererContext.device, &transferBufferInfo);
 	if (!transferBuffer) {
 		//throw error here
 	}
@@ -28,14 +28,14 @@ GPUBuffer::~GPUBuffer() {
 }
 
 void GPUBuffer::upload(void* data, size_t size) {
-	void* gpuAllocatedData = SDL_MapGPUTransferBuffer(renderer.getContext().device, transferBuffer, false);
+	void* gpuAllocatedData = SDL_MapGPUTransferBuffer(rendererContext.device, transferBuffer, false);
 	if (!gpuAllocatedData) {
 		//throw error here
 	}
 	SDL_memcpy(gpuAllocatedData, data, size);
-	SDL_UnmapGPUTransferBuffer(renderer.getContext().device, transferBuffer);
+	SDL_UnmapGPUTransferBuffer(rendererContext.device, transferBuffer);
 
-	SDL_GPUCommandBuffer* commandBuffer = SDL_AcquireGPUCommandBuffer(renderer.getContext().device);
+	SDL_GPUCommandBuffer* commandBuffer = SDL_AcquireGPUCommandBuffer(rendererContext.device);
 	if (!commandBuffer) {
 		//throw error here
 	}
@@ -59,6 +59,6 @@ void GPUBuffer::upload(void* data, size_t size) {
 }
 
 void GPUBuffer::release() {
-	SDL_ReleaseGPUBuffer(renderer.getContext().device, handle);
-	SDL_ReleaseGPUTransferBuffer(renderer.getContext().device, transferBuffer);
+	SDL_ReleaseGPUBuffer(rendererContext.device, handle);
+	SDL_ReleaseGPUTransferBuffer(rendererContext.device, transferBuffer);
 }

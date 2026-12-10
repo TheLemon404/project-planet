@@ -1,9 +1,10 @@
 #include "pipeline.hpp"
 #include "SDL3/SDL_gpu.h"
+#include "context.hpp"
 #include "geometry.hpp"
 #include <cstddef>
 
-RenderPipeline::RenderPipeline(Renderer& renderer, Shader& vertexShader, Shader& fragmentShader) : renderer(renderer) {
+RenderPipeline::RenderPipeline(RendererContext& rendererContext, Shader& vertexShader, Shader& fragmentShader) : rendererContext(rendererContext) {
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.vertex_shader = vertexShader.getHandle();
 	pipelineInfo.fragment_shader = fragmentShader.getHandle();
@@ -36,12 +37,12 @@ RenderPipeline::RenderPipeline(Renderer& renderer, Shader& vertexShader, Shader&
 
 	SDL_GPUColorTargetDescription colorTargetDesc[1];
 	colorTargetDesc[0] = {};
-	colorTargetDesc[0].format = SDL_GetGPUSwapchainTextureFormat(renderer.getContext().device, renderer.getContext().window);
+	colorTargetDesc[0].format = SDL_GetGPUSwapchainTextureFormat(rendererContext.device, rendererContext.window);
 	
 	pipelineInfo.target_info.num_color_targets = 1;
 	pipelineInfo.target_info.color_target_descriptions = colorTargetDesc;
 
-	handle = SDL_CreateGPUGraphicsPipeline(renderer.getContext().device, &pipelineInfo);
+	handle = SDL_CreateGPUGraphicsPipeline(rendererContext.device, &pipelineInfo);
 	if (!handle) {
 		//throw error here
 	}
@@ -51,5 +52,5 @@ RenderPipeline::RenderPipeline(Renderer& renderer, Shader& vertexShader, Shader&
 }
 
 void RenderPipeline::release() {
-	SDL_ReleaseGPUGraphicsPipeline(renderer.getContext().device, handle);
+	SDL_ReleaseGPUGraphicsPipeline(rendererContext.device, handle);
 }

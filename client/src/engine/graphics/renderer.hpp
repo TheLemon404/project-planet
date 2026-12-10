@@ -1,13 +1,12 @@
 #pragma once
 
-#include "SDL3/SDL_gpu.h"
-#include "SDL3/SDL_video.h"
+#include <SDL3/SDL_video.h>
 #include <SDL3/SDL.h>
 
-struct RendererContext {
-  SDL_Window *window;
-  SDL_GPUDevice *device;
-};
+#include "buffer.hpp"
+#include "context.hpp"
+#include "pipeline.hpp"
+
 
 struct RendererSettings {
   bool anti_aliasing = false;
@@ -17,8 +16,8 @@ class Renderer {
   const RendererSettings settings;
   RendererContext context;
 
-  void* testPipeline = nullptr;
-  void* testBuffer = nullptr;
+  RenderPipeline* testPipeline = nullptr;
+  GPUBuffer* testBuffer = nullptr;
 
 public:
   Renderer(const RendererSettings settings)
