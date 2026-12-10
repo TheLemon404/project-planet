@@ -4,7 +4,11 @@
 #include "context.hpp"
 
 namespace Engine {
+
+struct ShaderReflectionInfo {
 	
+};
+
 enum class ShaderType {
 	VERTEX,
 	FRAGMENT,
@@ -12,6 +16,7 @@ enum class ShaderType {
 
 class Shader {
 	private:
+		ShaderReflectionInfo reflectionInfo;
 		RendererContext& rendererContext;
 		SDL_GPUShader* handle;
 				
@@ -23,6 +28,7 @@ class Shader {
 		void release();
 
 		SDL_GPUShader* getHandle() { return handle; }
+		const ShaderReflectionInfo& getReflectionInfo() { return reflectionInfo; }
 };
 
 }

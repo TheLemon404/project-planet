@@ -2,6 +2,7 @@
 #include "SDL3/SDL_gpu.h"
 #include "SDL3/SDL_iostream.h"
 #include "SDL3/SDL_stdinc.h"
+#include "../core/logging.hpp"
 
 #include <spirv_reflect.h>
 #include <cstdint>
@@ -14,9 +15,7 @@ Shader::Shader(RendererContext& rendererContext, const ShaderType type, const ch
 
 	SpvReflectShaderModule reflectionModule;
 	SpvReflectResult reflectionResult = spvReflectCreateShaderModule(shaderCodeSize, shaderCode, &reflectionModule);
-	if(reflectionResult != SPV_REFLECT_RESULT_SUCCESS) {
-		
-	}
+	ENGINE_ASSERT(reflectionResult == SPV_REFLECT_RESULT_SUCCESS);
 
 	SDL_GPUShaderCreateInfo shaderInfo{};
 	shaderInfo.code = (uint8_t*)shaderCode;
