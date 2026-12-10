@@ -17,4 +17,6 @@ public:
 
 	void upload(void* data, size_t size);
 	void release();
+
+	SDL_GPUBuffer* getHandle() { return handle; }
 };

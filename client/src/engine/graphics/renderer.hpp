@@ -18,6 +18,7 @@ class Renderer {
   RendererContext context;
 
   void* testPipeline = nullptr;
+  void* testBuffer = nullptr;
 
 public:
   Renderer(const RendererSettings settings)
