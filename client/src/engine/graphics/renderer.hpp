@@ -24,4 +24,6 @@ public:
   void init(SDL_Window *window);
   void render();
   void dispose();
+
+  const RendererContext& getContext() { return context; }
 };
