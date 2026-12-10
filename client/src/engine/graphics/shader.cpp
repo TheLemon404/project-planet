@@ -1,0 +1,36 @@
+#include "shader.hpp"
+#include "SDL3/SDL_gpu.h"
+#include "SDL3/SDL_iostream.h"
+#include "SDL3/SDL_stdinc.h"
+#include <cstdint>
+
+Shader Shader::create(Renderer &renderer, const ShaderType type, const char *shaderPath) {
+	size_t shaderCodeSize;
+	void* shaderCode = SDL_LoadFile(shaderPath, &shaderCodeSize);
+
+	SDL_GPUShaderCreateInfo shaderInfo{};
+	shaderInfo.code = (uint8_t*)shaderCode;
+	shaderInfo.code_size = shaderCodeSize;
+	shaderInfo.entrypoint = "main";
+	shaderInfo.stage = type == ShaderType::VERTEX ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
+	shaderInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
+
+	//in the future, these will be populated via shader reflection
+	shaderInfo.num_samplers = 0;
+	shaderInfo.num_storage_buffers = 0;
+	shaderInfo.num_storage_textures = 0;
+	shaderInfo.num_uniform_buffers = 0;
+
+	SDL_GPUShader* handle = SDL_CreateGPUShader(renderer.getContext().device, &shaderInfo);
+	SDL_free(shaderCode);
+	
+	if(!handle) {
+		//throw error here
+	}
+	
+	return Shader(renderer, handle, type);
+}
+
+void Shader::release() {
+	SDL_ReleaseGPUShader(renderer.getContext().device, handle);
+}

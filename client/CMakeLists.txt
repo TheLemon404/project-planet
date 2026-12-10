@@ -12,6 +12,10 @@ add_executable(project-planet-client ${src})
 target_include_directories(project-planet-client PRIVATE "vendor/sdl3/include" "vendor/glm/glm")
 target_link_libraries(project-planet-client PRIVATE SDL3::SDL3)
 
+#COPY FRESH ASSETS FOLDER TO BUILD DIR
+
+file(COPY "assets" DESTINATION "${CMAKE_BINARY_DIR}")
+
 #COPY SDL3 BINARIES TO BUILD DIR
 if(WIN32)
 add_custom_command(TARGET project-planet-client POST_BUILD
