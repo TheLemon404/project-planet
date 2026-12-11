@@ -4,14 +4,18 @@
 #include "context.hpp"
 
 namespace Engine {
-
-struct ShaderReflectionInfo {
 	
-};
-
 enum class ShaderType {
 	VERTEX,
 	FRAGMENT,
+};
+
+struct ShaderReflectionInfo {
+	uint32_t numSamplers;
+	uint32_t numStorageBuffers;
+	uint32_t numStorageTextures;
+	uint32_t numUniformBuffers;
+	ShaderType type;
 };
 
 class Shader {
@@ -21,10 +25,9 @@ class Shader {
 		SDL_GPUShader* handle;
 				
 	public:
-		Shader(RendererContext& rendererContext, const ShaderType type, const char* shaderPath);
+		Shader(RendererContext& rendererContext, const char* shaderPath);
 		~Shader() { release(); }
 
-		const ShaderType type;
 		void release();
 
 		SDL_GPUShader* getHandle() { return handle; }

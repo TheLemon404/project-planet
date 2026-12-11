@@ -9,7 +9,7 @@
 
 using namespace Engine;
 
-Shader::Shader(RendererContext& rendererContext, const ShaderType type, const char *shaderPath) : rendererContext(rendererContext), type(type) {
+Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rendererContext(rendererContext) {
 	size_t shaderCodeSize;
 	void* shaderCode = SDL_LoadFile(shaderPath, &shaderCodeSize);
 
@@ -17,11 +17,25 @@ Shader::Shader(RendererContext& rendererContext, const ShaderType type, const ch
 	SpvReflectResult reflectionResult = spvReflectCreateShaderModule(shaderCodeSize, shaderCode, &reflectionModule);
 	ENGINE_ASSERT(reflectionResult == SPV_REFLECT_RESULT_SUCCESS);
 
+	SDL_GPUShaderStage sdlShaderStage;
+	switch(reflectionModule.shader_stage) {
+		case SPV_REFLECT_SHADER_STAGE_VERTEX_BIT:
+			reflectionInfo.type = ShaderType::VERTEX;
+			sdlShaderStage = SDL_GPU_SHADERSTAGE_VERTEX;
+			break;
+		case SPV_REFLECT_SHADER_STAGE_FRAGMENT_BIT:
+			reflectionInfo.type = ShaderType::FRAGMENT;
+			sdlShaderStage = SDL_GPU_SHADERSTAGE_FRAGMENT;
+			break;
+		default:
+			ENGINE_ASSERT(false);
+	}
+
 	SDL_GPUShaderCreateInfo shaderInfo{};
 	shaderInfo.code = (uint8_t*)shaderCode;
 	shaderInfo.code_size = shaderCodeSize;
-	shaderInfo.entrypoint = type == ShaderType::VERTEX ? "vertexMain" : "fragmentMain";
-	shaderInfo.stage = type == ShaderType::VERTEX ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
+	shaderInfo.entrypoint = reflectionModule.entry_point_name;
+	shaderInfo.stage = sdlShaderStage;
 	shaderInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
 
 	//in the future, these will be populated via shader reflection

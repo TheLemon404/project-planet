@@ -26,8 +26,8 @@ void Renderer::init(SDL_Window *window) {
 
 	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
 
-	Shader vertexShader = Shader(context, ShaderType::VERTEX, "assets/shaders/vertex.spv");
-	Shader fragmentShader = Shader(context, ShaderType::FRAGMENT, "assets/shaders/fragment.spv");
+	Shader vertexShader = Shader(context, "assets/shaders/vertex.spv");
+	Shader fragmentShader = Shader(context, "assets/shaders/fragment.spv");
 
 	testPipeline = new RenderPipeline(context, vertexShader, fragmentShader);
 	testBuffer = new GPUBuffer(sizeof(Vertex) * 3, context);
