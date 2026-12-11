@@ -28,7 +28,7 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 			sdlShaderStage = SDL_GPU_SHADERSTAGE_FRAGMENT;
 			break;
 		default:
-			ENGINE_ASSERT(false);
+			ENGINE_FATAL("Shader type not recognized for: {}", shaderPath);
 	}
 
 	SDL_GPUShaderCreateInfo shaderInfo{};
