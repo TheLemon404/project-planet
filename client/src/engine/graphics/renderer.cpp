@@ -34,7 +34,9 @@ void Renderer::init(SDL_Window *window) {
 	testBuffer->upload(vertices, sizeof(Vertex) * 3);
 }
 
-void Renderer::render() {
+void Renderer::render(std::shared_ptr<Scene> scene) {
+	ENGINE_ASSERT(scene);
+	
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 	
 	SDL_GPUTexture* swapchainTexture = nullptr;
@@ -60,7 +62,7 @@ void Renderer::render() {
 
 	SDL_BindGPUGraphicsPipeline(renderPass, ((RenderPipeline*)testPipeline)->getHandle());
 	SDL_GPUBufferBinding bufferBindings[1];
-	bufferBindings[0].buffer = ((GPUBuffer*)testBuffer)->getHandle();
+	bufferBindings[0].buffer = testBuffer->getHandle();
 	bufferBindings[0].offset = 0;
 	SDL_BindGPUVertexBuffers(renderPass, 0, bufferBindings, 1);
 

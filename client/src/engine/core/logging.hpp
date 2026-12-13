@@ -16,6 +16,6 @@
 }
 
 #define ENGINE_ASSERT(condition) if (!(condition)) { \
-	ENGINE_LOG_ERROR("Assertion failed: {}", #condition); \
+	ENGINE_LOG_ERROR("Assertion failed at file {} line {}: {}", __FILE__, __LINE__, #condition); \
 	throw std::runtime_error("Assertion failed: " #condition); \
 }

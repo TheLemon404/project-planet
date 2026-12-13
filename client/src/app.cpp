@@ -17,7 +17,7 @@ void App::init(const char *windowTitle) {
 }
 
 void App::iterate() {
-	context.renderer.render();
+	context.renderer.render(nullptr);
 }
 
 SDL_AppResult App::handleEvent(SDL_Event &event) {

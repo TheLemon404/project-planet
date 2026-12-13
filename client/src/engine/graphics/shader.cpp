@@ -47,9 +47,7 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 	handle = SDL_CreateGPUShader(rendererContext.device, &shaderInfo);
 	SDL_free(shaderCode);
 	
-	if(!handle) {
-		//throw error here
-	}
+	ENGINE_ASSERT(handle);
 }
 
 void Shader::release() {
