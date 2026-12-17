@@ -10,10 +10,9 @@
 #define ENGINE_LOG_WARN(msg, ...) spdlog::warn(msg, __VA_ARGS__)
 #define ENGINE_LOG_ERROR(msg, ...) spdlog::error(msg, __VA_ARGS__)
 
-#define ENGINE_FATAL(msg, ...) { \
+#define ENGINE_FATAL(msg, ...) \
 	spdlog::critical(msg, __VA_ARGS__); \
 	throw std::runtime_error("Fatal error: " msg); \
-}
 
 #define ENGINE_ASSERT(condition) if (!(condition)) { \
 	ENGINE_LOG_ERROR("Assertion failed at file {} line {}: {}", __FILE__, __LINE__, #condition); \
