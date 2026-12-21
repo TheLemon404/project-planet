@@ -8,6 +8,7 @@
 #include "../scene/scene.hpp"
 #include "buffer.hpp"
 #include "context.hpp"
+#include "geometry.hpp"
 #include "pipeline.hpp"
 
 
@@ -22,7 +23,7 @@ class Renderer {
   RendererContext context;
 
   RenderPipeline *testPipeline = nullptr;
-  GPUBuffer *testBuffer = nullptr;
+  BufferGeometry *testGeo = nullptr;
 
 public:
   Renderer(const RendererSettings settings)

@@ -12,9 +12,15 @@ class GPUBuffer {
 	SDL_GPUBuffer* handle;
 	SDL_GPUTransferBuffer* transferBuffer;
 	RendererContext& rendererContext;
-	
+
 public:
 	GPUBuffer(size_t size, RendererContext& rendererContext);
+	GPUBuffer(const GPUBuffer&) = delete;
+	GPUBuffer& operator=(const GPUBuffer&) = delete;
+	GPUBuffer(GPUBuffer&& other) noexcept : size(other.size), handle(other.handle), transferBuffer(other.transferBuffer), rendererContext(other.rendererContext) {
+		other.handle = nullptr;
+		other.transferBuffer = nullptr;
+	}
 	~GPUBuffer();
 
 	void upload(void* data, size_t size);

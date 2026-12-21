@@ -8,41 +8,47 @@
 
 using namespace Engine;
 
-RenderPipeline::RenderPipeline(RendererContext& rendererContext, Shader& vertexShader, Shader& fragmentShader) : rendererContext(rendererContext) {
+RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, Shader& vertexShader, Shader& fragmentShader) : rendererContext(rendererContext) {
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.vertex_shader = vertexShader.getHandle();
 	pipelineInfo.fragment_shader = fragmentShader.getHandle();
 	pipelineInfo.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
 
-	SDL_GPUVertexBufferDescription vertexBufferDesc[1];
-	vertexBufferDesc[0].slot = 0;
-	vertexBufferDesc[0].input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
-	vertexBufferDesc[0].instance_step_rate = 0;
-	vertexBufferDesc[0].pitch = sizeof(Vertex);
+	size_t numAttributeBuffers = geometry.getGPUBuffers().size();
+	size_t numAttributes = geometry.getAttributes().size();
 
-	pipelineInfo.vertex_input_state.num_vertex_buffers = 1;
+	SDL_GPUVertexBufferDescription vertexBufferDesc[numAttributeBuffers];
+
+	size_t i = 0;
+	for (const auto& attribute : geometry.getAttributes()) {
+		vertexBufferDesc[i].slot = attribute.second.location;
+		vertexBufferDesc[i].input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
+		vertexBufferDesc[i].instance_step_rate = 0;
+		vertexBufferDesc[i].pitch = attribute.second.stride * attribute.second.typeSize;
+		i++;
+	}
+
+	pipelineInfo.vertex_input_state.num_vertex_buffers = numAttributeBuffers;
 	pipelineInfo.vertex_input_state.vertex_buffer_descriptions = vertexBufferDesc;
 
 	//for our vertex position attribute
-	SDL_GPUVertexAttribute vertexAttributes[2];
-	vertexAttributes[0].buffer_slot = 0;
-	vertexAttributes[0].location = 0;
-	vertexAttributes[0].format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3;
-	vertexAttributes[0].offset = 0;
+	i = 0;
+	SDL_GPUVertexAttribute vertexAttributes[numAttributes];
+	for (const auto& attribute : geometry.getAttributes()) {
+		vertexAttributes[i].buffer_slot = attribute.second.location;
+		vertexAttributes[i].location = attribute.second.location;
+		vertexAttributes[i].format = attribute.second.format;
+		vertexAttributes[i].offset = 0;
+		i++;
+	}
 
-	//for our vertex color attribute
-	vertexAttributes[1].buffer_slot = 0;
-	vertexAttributes[1].location = 1;
-	vertexAttributes[1].format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4;
-	vertexAttributes[1].offset = sizeof(float) * 3;
-
-	pipelineInfo.vertex_input_state.num_vertex_attributes = 2;
+	pipelineInfo.vertex_input_state.num_vertex_attributes = numAttributes;
 	pipelineInfo.vertex_input_state.vertex_attributes = vertexAttributes;
 
 	SDL_GPUColorTargetDescription colorTargetDesc[1];
 	colorTargetDesc[0] = {};
 	colorTargetDesc[0].format = SDL_GetGPUSwapchainTextureFormat(rendererContext.device, rendererContext.window);
-	
+
 	pipelineInfo.target_info.num_color_targets = 1;
 	pipelineInfo.target_info.color_target_descriptions = colorTargetDesc;
 
