@@ -40,8 +40,8 @@ void Renderer::init(SDL_Window *window) {
 	Shader fragmentShader = Shader(context, "assets/shaders/fragment.spv");
 
 	testGeo = new BufferGeometry(context);
-	testGeo->setAttribute("position", {0, verts, 3, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3});
-	testGeo->setAttribute("color", {1, colors, 4, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4});
+	testGeo->setAttribute("position", {0, verts, 3});
+	testGeo->setAttribute("color", {1, colors, 4});
 	testGeo->setIndices(indices);
 	testPipeline = new RenderPipeline(context, *testGeo, vertexShader, fragmentShader);
 }
