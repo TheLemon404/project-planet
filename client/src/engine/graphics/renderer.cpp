@@ -10,16 +10,23 @@
 using namespace Engine;
 
 // a list of vertices
-static float verts[] = {
-    0.0f, 0.5f, 0.0f,
-    -0.5f, -0.5f, 0.0f,
-    0.5f, -0.5f, 0.0f
+static std::vector<float> verts = {
+    -0.5f, -0.5f, 0.0f,  // 0: Bottom-Left
+     0.5f, -0.5f, 0.0f,  // 1: Bottom-Right
+     0.5f,  0.5f, 0.0f,  // 2: Top-Right
+    -0.5f,  0.5f, 0.0f   // 3: Top-Left
 };
 
-static float colors[] = {
+static std::vector<float> colors = {
     1.0f, 0.0f, 0.0f, 1.0f,
     1.0f, 1.0f, 0.0f, 1.0f,
-    1.0f, 0.0f, 1.0f, 1.0f
+    1.0f, 0.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f
+};
+
+static std::vector<uint32_t> indices = {
+    0, 1, 2,  // First triangle (Bottom-Left -> Bottom-Right -> Top-Right)
+    2, 3, 0   // Second triangle (Top-Right -> Top-Left -> Bottom-Left)};
 };
 
 void Renderer::init(SDL_Window *window) {
@@ -33,8 +40,9 @@ void Renderer::init(SDL_Window *window) {
 	Shader fragmentShader = Shader(context, "assets/shaders/fragment.spv");
 
 	testGeo = new BufferGeometry(context);
-	testGeo->setAttribute("position", {0, verts, 9, sizeof(float), 3, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3});
-	testGeo->setAttribute("color", {1, colors, 12, sizeof(float), 4, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4});
+	testGeo->setAttribute("position", {0, verts, 3, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3});
+	testGeo->setAttribute("color", {1, colors, 4, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4});
+	testGeo->setIndices(indices);
 	testPipeline = new RenderPipeline(context, *testGeo, vertexShader, fragmentShader);
 }
 
@@ -64,6 +72,7 @@ void Renderer::render(std::shared_ptr<Scene> scene) {
 
 	SDL_BindGPUGraphicsPipeline(renderPass, testPipeline->getHandle());
 
+	//vertex buffers
 	SDL_GPUBufferBinding bufferBindings[2];
 	bufferBindings[0].buffer = testGeo->getGPUBuffer("position").getHandle();
 	bufferBindings[0].offset = 0;
@@ -71,7 +80,13 @@ void Renderer::render(std::shared_ptr<Scene> scene) {
 	bufferBindings[1].offset = 0;
 	SDL_BindGPUVertexBuffers(renderPass, 0, bufferBindings, 2);
 
-	SDL_DrawGPUPrimitives(renderPass, 3, 1, 0, 0);
+	//index buffer
+	SDL_GPUBufferBinding indexBinding{};
+	indexBinding.buffer = testGeo->getIndexBuffer().getHandle();
+	indexBinding.offset = 0;
+	SDL_BindGPUIndexBuffer(renderPass, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+
+	SDL_DrawGPUIndexedPrimitives(renderPass, 6, 1, 0, 0, 0);
 
 	SDL_EndGPURenderPass(renderPass);
 

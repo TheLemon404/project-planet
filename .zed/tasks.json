@@ -15,7 +15,7 @@
 	},
 	{
 		"label": "Run Desktop",
-		"command": "./build/project-planet-client.exe",
+		"command": "./build/project-planet-client",
 		"cwd": "$ZED_WORKTREE_ROOT/client",
 		"use_new_terminal": false,
 	},

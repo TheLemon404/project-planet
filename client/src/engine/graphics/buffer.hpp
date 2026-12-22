@@ -14,7 +14,7 @@ class GPUBuffer {
 	RendererContext& rendererContext;
 
 public:
-	GPUBuffer(size_t size, RendererContext& rendererContext);
+	GPUBuffer(size_t size, RendererContext& rendererContext, SDL_GPUBufferUsageFlags usage = SDL_GPU_BUFFERUSAGE_VERTEX);
 	GPUBuffer(const GPUBuffer&) = delete;
 	GPUBuffer& operator=(const GPUBuffer&) = delete;
 	GPUBuffer(GPUBuffer&& other) noexcept : size(other.size), handle(other.handle), transferBuffer(other.transferBuffer), rendererContext(other.rendererContext) {

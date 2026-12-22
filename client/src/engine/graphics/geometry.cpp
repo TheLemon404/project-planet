@@ -6,14 +6,14 @@ using namespace Engine;
 
 void BufferGeometry::setAttribute(const std::string& name, VertexAttribute attribute) {
 	if (attributes.find(name) != attributes.end()) {
-		gpuBuffers.at(name).release();
-		gpuBuffers.erase(name);
+		attributeBuffers.at(name).release();
+		attributeBuffers.erase(name);
 		attributes.erase(name);
 	}
 
-	GPUBuffer buffer = GPUBuffer(attribute.numElements * attribute.typeSize, rendererContext);
-	buffer.upload(attribute.data, attribute.numElements * attribute.typeSize);
-	gpuBuffers.emplace(name, std::move(buffer));
+	GPUBuffer buffer = GPUBuffer(attribute.data.size() * sizeof(decltype(attribute.data)::value_type), rendererContext);
+	buffer.upload(attribute.data.data(), attribute.data.size() * sizeof(decltype(attribute.data)::value_type));
+	attributeBuffers.emplace(name, std::move(buffer));
 	attributes.emplace(name, attribute);
 }
 
@@ -23,16 +23,21 @@ VertexAttribute& BufferGeometry::getAttribute(const std::string& name) {
 }
 
 GPUBuffer& BufferGeometry::getGPUBuffer(const std::string& name) {
-	ENGINE_ASSERT(gpuBuffers.find(name) != gpuBuffers.end());
-	return gpuBuffers.at(name);
+	ENGINE_ASSERT(attributeBuffers.find(name) != attributeBuffers.end());
+	return attributeBuffers.at(name);
 }
 
 void BufferGeometry::removeAttribute(const std::string& name) {
 	attributes.erase(name);
-	gpuBuffers.at(name).release();
-	gpuBuffers.erase(name);
+	attributeBuffers.at(name).release();
+	attributeBuffers.erase(name);
 }
 
 void BufferGeometry::setIndices(std::vector<uint32_t>& indices) {
+    if (indexBuffer) {
+        indexBuffer->release();
+    }
+	indexBuffer = std::make_shared<GPUBuffer>(GPUBuffer(indices.size() * sizeof(uint32_t), rendererContext, SDL_GPU_BUFFERUSAGE_INDEX));
+	indexBuffer->upload(indices.data(), indices.size() * sizeof(uint32_t));
 	this->indices = indices;
 }

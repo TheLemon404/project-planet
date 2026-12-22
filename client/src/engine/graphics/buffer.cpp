@@ -5,10 +5,10 @@
 
 using namespace Engine;
 
-GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext) : size(size), rendererContext(rendererContext) {
+GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext, SDL_GPUBufferUsageFlags usage) : size(size), rendererContext(rendererContext) {
 	SDL_GPUBufferCreateInfo bufferInfo{};
 	bufferInfo.size = size;
-	bufferInfo.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
+	bufferInfo.usage = usage;
 	handle = SDL_CreateGPUBuffer(rendererContext.device, &bufferInfo);
 	
 	ENGINE_ASSERT(handle);

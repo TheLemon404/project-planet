@@ -24,7 +24,7 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry&
 		vertexBufferDesc[i].slot = attribute.second.location;
 		vertexBufferDesc[i].input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
 		vertexBufferDesc[i].instance_step_rate = 0;
-		vertexBufferDesc[i].pitch = attribute.second.stride * attribute.second.typeSize;
+		vertexBufferDesc[i].pitch = attribute.second.stride * sizeof(decltype(attribute.second.data)::value_type);
 		i++;
 	}
 
