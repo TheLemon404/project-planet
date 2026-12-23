@@ -3,14 +3,14 @@
 #include <iostream>
 #include <memory>
 #include <unordered_map>
-
+#include <uuid.h>
 
 #include "../core/logging.hpp"
 #include "entity.hpp"
 
 class Scene {
 private:
-  std::unordered_map<uint32_t, std::shared_ptr<Entity>> entities;
+  std::unordered_map<uuids::uuid, std::shared_ptr<Entity>> entities;
 
 public:
   void add(std::shared_ptr<Entity> entity) {
@@ -23,12 +23,12 @@ public:
     entities.erase(entity->getUUID());
   }
 
-  void remove(const uint32_t uuid) {
+  void remove(const uuids::uuid uuid) {
     ENGINE_ASSERT(entities.find(uuid) != entities.end());
     entities.erase(uuid);
   }
 
-  std::shared_ptr<Entity> getEntity(uint32_t uuid) {
+  std::shared_ptr<Entity> getEntity(uuids::uuid uuid) {
     ENGINE_ASSERT(entities.find(uuid) != entities.end());
     return entities[uuid];
   }

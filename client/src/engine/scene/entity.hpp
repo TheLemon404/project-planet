@@ -1,10 +1,10 @@
 #pragma once
 
-#include <cstdint>
+#include <uuid.h>
 
 class Entity {
-  uint32_t uuid;
+  uuids::uuid uuid;
 
 public:
-  const uint32_t getUUID() { return uuid; }
+  const uuids::uuid getUUID() const { return uuid; }
 };
