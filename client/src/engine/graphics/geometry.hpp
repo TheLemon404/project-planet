@@ -40,6 +40,7 @@ class BufferGeometry {
 
 public:
 	BufferGeometry(RendererContext& rendererContext) : rendererContext(rendererContext) {}
+	~BufferGeometry() { dispose(); }
 
 	std::map<std::string, VertexAttribute>& getAttributes() { return attributes; }
 	std::map<std::string, GPUBuffer>& getGPUBuffers() { return attributeBuffers; }
@@ -50,6 +51,8 @@ public:
 	void removeAttribute(const std::string& name);
 	void setIndices(std::vector<uint32_t>& indices);
 	GPUBuffer& getIndexBuffer() { return *indexBuffer; }
+
+	void dispose();
 };
 
 }

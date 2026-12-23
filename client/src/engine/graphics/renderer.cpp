@@ -1,6 +1,7 @@
 #include "renderer.hpp"
 #include "SDL3/SDL_gpu.h"
 #include "geometry.hpp"
+#include "mesh.hpp"
 #include "pipeline.hpp"
 #include "shader.hpp"
 #include "../core/logging.hpp"
@@ -9,46 +10,15 @@
 
 using namespace Engine;
 
-// a list of vertices
-static std::vector<float> verts = {
-    -0.5f, -0.5f, 0.0f,  // 0: Bottom-Left
-     0.5f, -0.5f, 0.0f,  // 1: Bottom-Right
-     0.5f,  0.5f, 0.0f,  // 2: Top-Right
-    -0.5f,  0.5f, 0.0f   // 3: Top-Left
-};
-
-static std::vector<float> colors = {
-    1.0f, 0.0f, 0.0f, 1.0f,
-    1.0f, 1.0f, 0.0f, 1.0f,
-    1.0f, 0.0f, 1.0f, 1.0f,
-    1.0f, 1.0f, 1.0f, 1.0f
-};
-
-static std::vector<uint32_t> indices = {
-    0, 1, 2,  // First triangle (Bottom-Left -> Bottom-Right -> Top-Right)
-    2, 3, 0   // Second triangle (Top-Right -> Top-Left -> Bottom-Left)};
-};
-
 void Renderer::init(SDL_Window *window) {
 	context.window = window;
 	context.device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true, NULL);
 	ENGINE_ASSERT(context.device);
 
 	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
-
-	Shader vertexShader = Shader(context, "assets/shaders/vertex.spv");
-	Shader fragmentShader = Shader(context, "assets/shaders/fragment.spv");
-
-	testGeo = new BufferGeometry(context);
-	testGeo->setAttribute("position", {0, verts, 3});
-	testGeo->setAttribute("color", {1, colors, 4});
-	testGeo->setIndices(indices);
-	testPipeline = new RenderPipeline(context, *testGeo, vertexShader, fragmentShader);
 }
 
-void Renderer::render(std::shared_ptr<Scene> scene) {
-    ENGINE_ASSERT(scene);
-    
+void Renderer::render(Scene& scene, RenderPipeline& testPipeline) {
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
 	SDL_GPUTexture* swapchainTexture = nullptr;
@@ -72,23 +42,29 @@ void Renderer::render(std::shared_ptr<Scene> scene) {
 		return;
 	}
 
-	SDL_BindGPUGraphicsPipeline(renderPass, testPipeline->getHandle());
+	SDL_BindGPUGraphicsPipeline(renderPass, testPipeline.getHandle());
 
-	//vertex buffers
-	SDL_GPUBufferBinding bufferBindings[2];
-	bufferBindings[0].buffer = testGeo->getGPUBuffer("position").getHandle();
-	bufferBindings[0].offset = 0;
-	bufferBindings[1].buffer = testGeo->getGPUBuffer("color").getHandle();
-	bufferBindings[1].offset = 0;
-	SDL_BindGPUVertexBuffers(renderPass, 0, bufferBindings, 2);
+	for (auto& entity : scene.getRegistry().view<Mesh>()) {
+		Mesh& mesh = scene.getRegistry().get<Mesh>(entity);
+		std::shared_ptr<BufferGeometry> geometry = mesh.getGeometry();
 
-	//index buffer
-	SDL_GPUBufferBinding indexBinding{};
-	indexBinding.buffer = testGeo->getIndexBuffer().getHandle();
-	indexBinding.offset = 0;
-	SDL_BindGPUIndexBuffer(renderPass, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+		//vertex buffers
+		SDL_GPUBufferBinding bufferBindings[2];
+		bufferBindings[0].buffer = geometry->getGPUBuffer("position").getHandle();
+		bufferBindings[0].offset = 0;
+		bufferBindings[1].buffer = geometry->getGPUBuffer("color").getHandle();
+		bufferBindings[1].offset = 0;
+		SDL_BindGPUVertexBuffers(renderPass, 0, bufferBindings, 2);
 
-	SDL_DrawGPUIndexedPrimitives(renderPass, 6, 1, 0, 0, 0);
+		//index buffer
+		SDL_GPUBufferBinding indexBinding{};
+		indexBinding.buffer = geometry->getIndexBuffer().getHandle();
+		indexBinding.offset = 0;
+		SDL_BindGPUIndexBuffer(renderPass, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+
+		SDL_DrawGPUIndexedPrimitives(renderPass, 6, 1, 0, 0, 0);
+
+	}
 
 	SDL_EndGPURenderPass(renderPass);
 
@@ -96,8 +72,8 @@ void Renderer::render(std::shared_ptr<Scene> scene) {
 }
 
 void Renderer::dispose() {
-	delete testGeo;
-	delete testPipeline;
-
-	SDL_DestroyGPUDevice(context.device);
+	if (context.device) {
+		SDL_DestroyGPUDevice(context.device);
+		context.device = nullptr;
+	}
 }

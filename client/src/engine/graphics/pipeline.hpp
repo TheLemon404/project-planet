@@ -13,9 +13,9 @@ class RenderPipeline {
 
 	public:
 		RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, Shader& vertexShader, Shader& fragmentShader);
-		~RenderPipeline() { release(); }
+		~RenderPipeline() { dispose(); }
 
-		void release();
+		void dispose();
 
 		SDL_GPUGraphicsPipeline* getHandle() { return handle; }
 };

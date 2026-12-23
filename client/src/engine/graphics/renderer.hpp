@@ -22,18 +22,15 @@ class Renderer {
   const RendererSettings settings;
   RendererContext context;
 
-  RenderPipeline *testPipeline = nullptr;
-  BufferGeometry *testGeo = nullptr;
-
 public:
   Renderer(const RendererSettings settings)
       : settings(settings), context({nullptr, nullptr}) {};
 
   void init(SDL_Window *window);
-  void render(std::shared_ptr<Scene> scene);
+  void render(Scene& scene, RenderPipeline& testPipeline);
   void dispose();
 
-  const RendererContext &getContext() { return context; }
+  RendererContext& getContext() { return context; }
 };
 
 } // namespace Engine

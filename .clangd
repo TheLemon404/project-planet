@@ -1,3 +1,7 @@
 CompileFlags:
  Compiler: C:/msys64/clang64/bin/clang++
  CompilationDatabase: client/build/
+ Remove:
+   - -fdeps-format=*
+   - -fmodule-mapper=*
+   - -fmodules-ts

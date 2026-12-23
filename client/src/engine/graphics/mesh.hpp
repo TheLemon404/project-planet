@@ -5,14 +5,17 @@
 #include <vector>
 
 namespace Engine {
-    
+
 class Mesh {
     std::vector<std::shared_ptr<Material>> materials;
-    BufferGeometry& geometry;
-    
+    std::shared_ptr<BufferGeometry> geometry;
+
 public:
-    Mesh(BufferGeometry& geometry, std::vector<std::shared_ptr<Material>>& materials)
+    Mesh(std::shared_ptr<BufferGeometry> geometry, std::vector<std::shared_ptr<Material>> materials)
         : geometry(geometry), materials(materials) {}
+
+    std::shared_ptr<BufferGeometry> getGeometry() const { return geometry; }
+    std::vector<std::shared_ptr<Material>> getMaterials() const { return materials; }
 };
 
 }

@@ -46,11 +46,11 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 
 	handle = SDL_CreateGPUShader(rendererContext.device, &shaderInfo);
 	SDL_free(shaderCode);
-	
+
 	ENGINE_ASSERT(handle);
 }
 
-void Shader::release() {
+void Shader::dispose() {
 	if(handle) {
 		SDL_ReleaseGPUShader(rendererContext.device, handle);
 		handle = nullptr;

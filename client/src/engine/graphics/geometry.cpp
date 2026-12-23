@@ -41,3 +41,16 @@ void BufferGeometry::setIndices(std::vector<uint32_t>& indices) {
 	indexBuffer->upload(indices.data(), indices.size() * sizeof(uint32_t));
 	this->indices = indices;
 }
+
+void BufferGeometry::dispose() {
+	for (auto& buffer : attributeBuffers) {
+		if (buffer.second.getHandle()) {
+			buffer.second.release();
+		}
+	}
+	attributeBuffers.clear();
+	attributes.clear();
+	if (indexBuffer) {
+		indexBuffer->release();
+	}
+}

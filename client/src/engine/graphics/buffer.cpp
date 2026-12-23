@@ -10,15 +10,15 @@ GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext, SDL_GPUBuffe
 	bufferInfo.size = size;
 	bufferInfo.usage = usage;
 	handle = SDL_CreateGPUBuffer(rendererContext.device, &bufferInfo);
-	
+
 	ENGINE_ASSERT(handle);
 
 	SDL_GPUTransferBufferCreateInfo transferBufferInfo{};
 	transferBufferInfo.size = size;
 	transferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-	
+
 	transferBuffer = SDL_CreateGPUTransferBuffer(rendererContext.device, &transferBufferInfo);
-	
+
 	ENGINE_ASSERT(transferBuffer);
 }
 
@@ -29,13 +29,13 @@ GPUBuffer::~GPUBuffer() {
 void GPUBuffer::upload(void* data, size_t size) {
 	void* gpuAllocatedData = SDL_MapGPUTransferBuffer(rendererContext.device, transferBuffer, false);
 	ENGINE_ASSERT(gpuAllocatedData);
-	
+
 	SDL_memcpy(gpuAllocatedData, data, size);
 	SDL_UnmapGPUTransferBuffer(rendererContext.device, transferBuffer);
 
 	SDL_GPUCommandBuffer* commandBuffer = SDL_AcquireGPUCommandBuffer(rendererContext.device);
 	ENGINE_ASSERT(commandBuffer);
-	
+
 	SDL_GPUCopyPass* copyPass = SDL_BeginGPUCopyPass(commandBuffer);
 	ENGINE_ASSERT(copyPass);
 
@@ -54,6 +54,12 @@ void GPUBuffer::upload(void* data, size_t size) {
 }
 
 void GPUBuffer::release() {
-	SDL_ReleaseGPUBuffer(rendererContext.device, handle);
-	SDL_ReleaseGPUTransferBuffer(rendererContext.device, transferBuffer);
+	if (handle) {
+		SDL_ReleaseGPUBuffer(rendererContext.device, handle);
+		handle = nullptr;
+	}
+	if (transferBuffer) {
+		SDL_ReleaseGPUTransferBuffer(rendererContext.device, transferBuffer);
+		transferBuffer = nullptr;
+	}
 }

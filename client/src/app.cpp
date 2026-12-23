@@ -4,30 +4,70 @@
 #include "SDL3/SDL_video.h"
 #include "common.h"
 #include "engine/core/logging.hpp"
+#include "engine/graphics/geometry.hpp"
+#include "engine/graphics/mesh.hpp"
+#include "engine/graphics/pipeline.hpp"
 #include "engine/graphics/renderer.hpp"
+#include "engine/graphics/shader.hpp"
+#include <memory>
 #include <spdlog.h>
 #include <stdio.h>
 
+// a list of vertices
+static std::vector<float> verts = {
+    -0.5f, -0.5f, 0.0f,  // 0: Bottom-Left
+     0.5f, -0.5f, 0.0f,  // 1: Bottom-Right
+     0.5f,  0.5f, 0.0f,  // 2: Top-Right
+    -0.5f,  0.5f, 0.0f   // 3: Top-Left
+};
+
+static std::vector<float> colors = {
+    1.0f, 0.0f, 0.0f, 1.0f,
+    1.0f, 1.0f, 0.0f, 1.0f,
+    1.0f, 0.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f
+};
+
+static std::vector<uint32_t> indices = {
+    0, 1, 2,  // First triangle (Bottom-Left -> Bottom-Right -> Top-Right)
+    2, 3, 0   // Second triangle (Top-Right -> Top-Left -> Bottom-Left)};
+};
 
 void App::init(const char *windowTitle) {
-  INIT_LOGGING();
-  ENGINE_LOG_INFO("Starting Application {}", windowTitle);
+	INIT_LOGGING();
+	ENGINE_LOG_INFO("Starting Application {}", windowTitle);
 
-  context.window =
-      SDL_CreateWindow(windowTitle, 800, 600, SDL_WINDOW_RESIZABLE);
-  context.renderer.init(context.window);
+	context.window =
+	SDL_CreateWindow(windowTitle, 800, 600, SDL_WINDOW_RESIZABLE);
+	context.renderer.init(context.window);
+
+	Shader vertexShader = Shader(context.renderer.getContext(), "assets/shaders/vertex.spv");
+	Shader fragmentShader = Shader(context.renderer.getContext(), "assets/shaders/fragment.spv");
+
+	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
+	testGeo->setAttribute("position", {0, verts, 3});
+	testGeo->setAttribute("color", {1, colors, 4});
+	testGeo->setIndices(indices);
+	testPipeline = std::make_shared<RenderPipeline>(context.renderer.getContext(), *testGeo, vertexShader, fragmentShader);
+	mesh = scene.createEntity();
+	Mesh m = Mesh(testGeo, {});
+	scene.addComponent<Mesh>(mesh, m);
 }
 
-void App::iterate() { context.renderer.render(nullptr); }
+void App::iterate() {
+	context.renderer.render(scene, *testPipeline);
+}
 
 SDL_AppResult App::handleEvent(SDL_Event &event) {
-  if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
-    return SDL_APP_SUCCESS;
-  }
-  return SDL_APP_CONTINUE;
+	if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
+		return SDL_APP_SUCCESS;
+	}
+	return SDL_APP_CONTINUE;
 }
 
 void App::close() {
-  context.renderer.dispose();
-  SDL_DestroyWindow(context.window);
+	testGeo->dispose();
+	testPipeline->dispose();
+	context.renderer.dispose();
+	SDL_DestroyWindow(context.window);
 }

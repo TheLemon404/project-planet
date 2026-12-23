@@ -22,4 +22,8 @@ public:
     void addComponent(Entity& entity, Args&&... args) {
         registry.emplace<T>(entity.getHandle(), T{ std::forward<Args>(args)... });
     }
+
+    entt::registry& getRegistry() {
+        return registry;
+    }
 };

@@ -55,10 +55,13 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry&
 	handle = SDL_CreateGPUGraphicsPipeline(rendererContext.device, &pipelineInfo);
 	ENGINE_ASSERT(handle);
 
-	vertexShader.release();
-	fragmentShader.release();
+	vertexShader.dispose();
+	fragmentShader.dispose();
 }
 
-void RenderPipeline::release() {
-	SDL_ReleaseGPUGraphicsPipeline(rendererContext.device, handle);
+void RenderPipeline::dispose() {
+	if (handle) {
+		SDL_ReleaseGPUGraphicsPipeline(rendererContext.device, handle);
+		handle = nullptr;
+	}
 }
