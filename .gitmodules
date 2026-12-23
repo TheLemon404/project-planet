@@ -13,3 +13,6 @@
 [submodule "client/vendor/stduuid"]
 	path = client/vendor/stduuid
 	url = https://github.com/mariusbancila/stduuid.git
+[submodule "client/vendor/entt"]
+	path = client/vendor/entt
+	url = https://github.com/skypjack/entt.git

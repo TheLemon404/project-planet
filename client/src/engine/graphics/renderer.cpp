@@ -47,6 +47,8 @@ void Renderer::init(SDL_Window *window) {
 }
 
 void Renderer::render(std::shared_ptr<Scene> scene) {
+    ENGINE_ASSERT(scene);
+    
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
 	SDL_GPUTexture* swapchainTexture = nullptr;

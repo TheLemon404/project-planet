@@ -1,10 +1,12 @@
 #pragma once
 
-#include <uuid.h>
+#include <entt/entt.hpp>
 
 class Entity {
-  uuids::uuid uuid;
+  entt::entity handle;
 
 public:
-  const uuids::uuid getUUID() const { return uuid; }
+  Entity(entt::entity handle) : handle(handle) {}
+  
+  const entt::entity getHandle() const { return handle; }
 };

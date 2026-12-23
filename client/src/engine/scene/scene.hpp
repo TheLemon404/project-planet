@@ -1,35 +1,25 @@
 #pragma once
 
-#include <iostream>
-#include <memory>
-#include <unordered_map>
-#include <uuid.h>
+#include <entt/entt.hpp>
 
-#include "../core/logging.hpp"
 #include "entity.hpp"
+#include "entt/entity/fwd.hpp"
 
 class Scene {
 private:
-  std::unordered_map<uuids::uuid, std::shared_ptr<Entity>> entities;
+    entt::registry registry;
 
 public:
-  void add(std::shared_ptr<Entity> entity) {
-    ENGINE_ASSERT(entity);
-    entities[entity->getUUID()] = entity;
-  }
+    Entity createEntity() {
+        return { registry.create() };
+    }
 
-  void remove(std::shared_ptr<Entity> entity) {
-    ENGINE_ASSERT(entity);
-    entities.erase(entity->getUUID());
-  }
+    void remove(Entity& entity) {
+        registry.destroy(entity.getHandle());
+    }
 
-  void remove(const uuids::uuid uuid) {
-    ENGINE_ASSERT(entities.find(uuid) != entities.end());
-    entities.erase(uuid);
-  }
-
-  std::shared_ptr<Entity> getEntity(uuids::uuid uuid) {
-    ENGINE_ASSERT(entities.find(uuid) != entities.end());
-    return entities[uuid];
-  }
+    template <typename T, typename... Args>
+    void addComponent(Entity& entity, Args&&... args) {
+        registry.emplace<T>(entity.getHandle(), T{ std::forward<Args>(args)... });
+    }
 };
