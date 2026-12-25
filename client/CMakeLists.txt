@@ -6,14 +6,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+set(SPIRV_REFLECT_STATIC_LIB ON CACHE BOOL "" FORCE)
+set(SPIRV_REFLECT_EXECUTABLE OFF CACHE BOOL "" FORCE)
+
 add_subdirectory("vendor")
 
 file(GLOB_RECURSE src CONFIGURE_DEPENDS "src/*.cpp" "src/*.hpp")
 
 add_executable(project-planet-client ${src})
-
-set(SPIRV_REFLECT_STATIC_LIB ON CACHE BOOL "" FORCE)
-set(SPIRV_REFLECT_EXECUTABLE OFF CACHE BOOL "" FORCE)
 
 target_include_directories(
     project-planet-client
