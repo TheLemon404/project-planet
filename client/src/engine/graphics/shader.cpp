@@ -50,6 +50,20 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 	ENGINE_ASSERT(handle);
 }
 
+Shader& Shader::getOrCreate(RendererContext& rendererContext, const char* shaderPath) {
+	if (!shaderCache.contains(shaderPath)) {
+		shaderCache.emplace(shaderPath, Shader(rendererContext, shaderPath));
+	}
+	return shaderCache.at(shaderPath);
+}
+
+void Shader::clearShaderCache() {
+    for (auto& entry : shaderCache) {
+        entry.second.dispose();
+    }
+    shaderCache.clear();
+}
+
 void Shader::dispose() {
 	if(handle) {
 		SDL_ReleaseGPUShader(rendererContext.device, handle);

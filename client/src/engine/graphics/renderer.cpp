@@ -72,6 +72,8 @@ void Renderer::render(Scene& scene, RenderPipeline& testPipeline) {
 }
 
 void Renderer::dispose() {
+	Shader::clearShaderCache();
+
 	if (context.device) {
 		SDL_DestroyGPUDevice(context.device);
 		context.device = nullptr;

@@ -2,6 +2,8 @@
 
 #include "SDL3/SDL_gpu.h"
 #include "context.hpp"
+#include <unordered_map>
+#include <string>
 
 namespace Engine {
 
@@ -24,9 +26,12 @@ class Shader {
 		RendererContext& rendererContext;
 		SDL_GPUShader* handle;
 
-	public:
+		inline static std::unordered_map<std::string, Shader> shaderCache;
+
 		Shader(RendererContext& rendererContext, const char* shaderPath);
-		~Shader() { dispose(); }
+	public:
+		static Shader& getOrCreate(RendererContext& rendererContext, const char* shaderPath);
+		static void clearShaderCache();
 
 		void dispose();
 

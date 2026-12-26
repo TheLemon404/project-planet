@@ -41,17 +41,17 @@ void App::init(const char *windowTitle) {
 	SDL_CreateWindow(windowTitle, 800, 600, SDL_WINDOW_RESIZABLE);
 	context.renderer.init(context.window);
 
-	Shader vertexShader = Shader(context.renderer.getContext(), "assets/shaders/vertex.spv");
-	Shader fragmentShader = Shader(context.renderer.getContext(), "assets/shaders/fragment.spv");
+	Shader& vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/vertex.spv");
+	Shader& fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/fragment.spv");
 
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
 	testGeo->setAttribute("position", {0, verts, 3});
 	testGeo->setAttribute("color", {1, colors, 4});
 	testGeo->setIndices(indices);
+
 	testPipeline = std::make_shared<RenderPipeline>(context.renderer.getContext(), *testGeo, vertexShader, fragmentShader);
 	mesh = scene.createEntity();
-	Mesh m = Mesh(testGeo, {});
-	scene.addComponent<Mesh>(mesh, m);
+	scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
 }
 
 void App::iterate() {
