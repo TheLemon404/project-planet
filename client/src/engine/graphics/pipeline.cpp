@@ -8,10 +8,10 @@
 
 using namespace Engine;
 
-RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, Shader& vertexShader, Shader& fragmentShader) : rendererContext(rendererContext) {
+RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) : rendererContext(rendererContext) {
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
-	pipelineInfo.vertex_shader = vertexShader.getHandle();
-	pipelineInfo.fragment_shader = fragmentShader.getHandle();
+	pipelineInfo.vertex_shader = vertexShader->getHandle();
+	pipelineInfo.fragment_shader = fragmentShader->getHandle();
 	pipelineInfo.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
 
 	size_t numAttributeBuffers = geometry.getGPUBuffers().size();
@@ -54,9 +54,6 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry&
 
 	handle = SDL_CreateGPUGraphicsPipeline(rendererContext.device, &pipelineInfo);
 	ENGINE_ASSERT(handle);
-
-	vertexShader.dispose();
-	fragmentShader.dispose();
 }
 
 void RenderPipeline::dispose() {

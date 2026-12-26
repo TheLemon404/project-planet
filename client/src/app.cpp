@@ -41,8 +41,8 @@ void App::init(const char *windowTitle) {
 	SDL_CreateWindow(windowTitle, 800, 600, SDL_WINDOW_RESIZABLE);
 	context.renderer.init(context.window);
 
-	Shader& vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/vertex.spv");
-	Shader& fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/fragment.spv");
+	std::shared_ptr<Shader> vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/vertex.spv");
+	std::shared_ptr<Shader> fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/fragment.spv");
 
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
 	testGeo->setAttribute("position", {0, verts, 3});

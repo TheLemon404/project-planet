@@ -18,7 +18,7 @@ void Renderer::init(SDL_Window *window) {
 	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
 }
 
-void Renderer::render(Scene& scene, RenderPipeline& testPipeline) {
+void Renderer::render(Scene& scene, RenderPipeline& pipeline) {
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
 	SDL_GPUTexture* swapchainTexture = nullptr;
@@ -42,11 +42,15 @@ void Renderer::render(Scene& scene, RenderPipeline& testPipeline) {
 		return;
 	}
 
-	SDL_BindGPUGraphicsPipeline(renderPass, testPipeline.getHandle());
+	SDL_BindGPUGraphicsPipeline(renderPass, pipeline.getHandle());
 
 	for (auto& entity : scene.getRegistry().view<Mesh>()) {
 		Mesh& mesh = scene.getRegistry().get<Mesh>(entity);
+		std::shared_ptr<Material> material = mesh.getMaterials()[0];
 		std::shared_ptr<BufferGeometry> geometry = mesh.getGeometry();
+
+		std::shared_ptr<Shader> vertexShader = material->getVertexShader();
+		std::shared_ptr<Shader> fragmentShader = material->getFragmentShader();
 
 		//vertex buffers
 		SDL_GPUBufferBinding bufferBindings[2];

@@ -4,6 +4,7 @@
 #include "SDL3/SDL_stdinc.h"
 #include "../core/logging.hpp"
 
+#include <memory>
 #include <spirv_reflect.h>
 #include <cstdint>
 
@@ -50,16 +51,16 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 	ENGINE_ASSERT(handle);
 }
 
-Shader& Shader::getOrCreate(RendererContext& rendererContext, const char* shaderPath) {
+std::shared_ptr<Shader> Shader::getOrCreate(RendererContext& rendererContext, const char* shaderPath) {
 	if (!shaderCache.contains(shaderPath)) {
-		shaderCache.emplace(shaderPath, Shader(rendererContext, shaderPath));
+		shaderCache.emplace(shaderPath, std::shared_ptr<Shader>(new Shader(rendererContext, shaderPath)));
 	}
 	return shaderCache.at(shaderPath);
 }
 
 void Shader::clearShaderCache() {
     for (auto& entry : shaderCache) {
-        entry.second.dispose();
+        entry.second->dispose();
     }
     shaderCache.clear();
 }

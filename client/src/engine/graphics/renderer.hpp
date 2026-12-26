@@ -22,12 +22,14 @@ class Renderer {
   const RendererSettings settings;
   RendererContext context;
 
+  std::unordered_map<uint32_t, std::shared_ptr<RenderPipeline>> pipelineCache;
+
 public:
   Renderer(const RendererSettings settings)
       : settings(settings), context({nullptr, nullptr}) {};
 
   void init(SDL_Window *window);
-  void render(Scene& scene, RenderPipeline& testPipeline);
+  void render(Scene& scene, RenderPipeline& pipeline);
   void dispose();
 
   RendererContext& getContext() { return context; }

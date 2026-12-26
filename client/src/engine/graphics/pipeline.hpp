@@ -12,8 +12,7 @@ class RenderPipeline {
 	RendererContext& rendererContext;
 
 	public:
-		RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, Shader& vertexShader, Shader& fragmentShader);
-		~RenderPipeline() { dispose(); }
+		RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
 
 		void dispose();
 

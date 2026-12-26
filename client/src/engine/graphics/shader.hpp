@@ -26,11 +26,11 @@ class Shader {
 		RendererContext& rendererContext;
 		SDL_GPUShader* handle;
 
-		inline static std::unordered_map<std::string, Shader> shaderCache;
+		inline static std::unordered_map<std::string, std::shared_ptr<Shader>> shaderCache;
 
 		Shader(RendererContext& rendererContext, const char* shaderPath);
 	public:
-		static Shader& getOrCreate(RendererContext& rendererContext, const char* shaderPath);
+		static std::shared_ptr<Shader> getOrCreate(RendererContext& rendererContext, const char* shaderPath);
 		static void clearShaderCache();
 
 		void dispose();
