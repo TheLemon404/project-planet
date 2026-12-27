@@ -55,6 +55,8 @@ class Shader {
 		const ShaderReflectionInfo& getReflectionInfo() { return reflectionInfo; }
 		const std::string& getShaderPath() { return shaderPath; }
 
+		RendererContext& getRendererContext() { return rendererContext; }
+
 		const std::unordered_map<std::string, UniformMember>& getUniformMembers() { return uniformMembers; }
 		const std::unordered_map<uint32_t, uint32_t>& getUniformBlockSize() { return uniformBlockSize; }
 };

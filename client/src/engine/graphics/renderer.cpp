@@ -75,6 +75,8 @@ void Renderer::render(Scene& scene) {
 		indexBinding.offset = 0;
 		SDL_BindGPUIndexBuffer(renderPass, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
 
+		material->uploadUniformData(commandBuffer);
+
 		SDL_DrawGPUIndexedPrimitives(renderPass, 6, 1, 0, 0, 0);
 
 	}
