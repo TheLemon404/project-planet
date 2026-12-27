@@ -2,7 +2,9 @@
 
 #include "SDL3/SDL_gpu.h"
 #include "context.hpp"
-#include "ext/matrix_float4x4.hpp"
+#include "spirv_reflect.h"
+
+#include <vector>
 #include <unordered_map>
 #include <string>
 
@@ -11,6 +13,12 @@ namespace Engine {
 enum class ShaderType {
 	VERTEX,
 	FRAGMENT,
+};
+
+struct UniformMember {
+	uint32_t binding;
+	uint32_t absoluteOffset;
+	uint32_t size;
 };
 
 struct ShaderReflectionInfo {
@@ -29,7 +37,13 @@ class Shader {
 
 		inline static std::unordered_map<std::string, std::shared_ptr<Shader>> shaderCache;
 
+		std::unordered_map<std::string, UniformMember> uniformMembers;
+		std::unordered_map<uint32_t, uint32_t> uniformBlockSize;
+
 		Shader(RendererContext& rendererContext, const char* shaderPath);
+
+		void populateUniformMembers(const SpvReflectBlockVariable* variableReflection, const std::string& name, uint32_t binding);
+
 	public:
 		static std::shared_ptr<Shader> getOrCreate(RendererContext& rendererContext, const char* shaderPath);
 		static void disposeAndRemove(const char* shaderPath);
@@ -40,6 +54,9 @@ class Shader {
 		SDL_GPUShader* getHandle() { return handle; }
 		const ShaderReflectionInfo& getReflectionInfo() { return reflectionInfo; }
 		const std::string& getShaderPath() { return shaderPath; }
+
+		const std::unordered_map<std::string, UniformMember>& getUniformMembers() { return uniformMembers; }
+		const std::unordered_map<uint32_t, uint32_t>& getUniformBlockSize() { return uniformBlockSize; }
 };
 
 }

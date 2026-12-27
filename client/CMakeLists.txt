@@ -9,11 +9,34 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(SPIRV_REFLECT_STATIC_LIB ON CACHE BOOL "" FORCE)
 set(SPIRV_REFLECT_EXECUTABLE OFF CACHE BOOL "" FORCE)
 
+#compile shaders
+file(GLOB SLANG_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/*.slang")
+set(SPV_OUTPUTS "")
+
+foreach(SLANG_FILE ${SLANG_SOURCES})
+  get_filename_component(SHADER_NAME ${SLANG_FILE} NAME_WE)
+  set(VERT_SPV "${CMAKE_CURRENT_BINARY_DIR}/assets/shaders/${SHADER_NAME}.vert.spv")
+  set(FRAG_SPV "${CMAKE_CURRENT_BINARY_DIR}/assets/shaders/${SHADER_NAME}.frag.spv")
+
+  add_custom_command(
+    OUTPUT ${VERT_SPV} ${FRAG_SPV}
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/assets/shaders"
+    COMMAND slangc ${SLANG_FILE} -target spirv -profile spirv_1_0 -fvk-use-entrypoint-name -entry vertexMain -stage vertex -o ${VERT_SPV}
+    COMMAND slangc ${SLANG_FILE} -target spirv -profile spirv_1_0 -fvk-use-entrypoint-name -entry fragmentMain -stage fragment -o ${FRAG_SPV}
+    DEPENDS ${SLANG_FILE}
+    COMMENT "Compiling ${SHADER_NAME}.slang to SPIR-V"
+  )
+  list(APPEND SPV_OUTPUTS ${VERT_SPV} ${FRAG_SPV})
+endforeach()
+
+add_custom_target(Shaders ALL DEPENDS ${SPV_OUTPUTS})
+
 add_subdirectory("vendor")
 
 file(GLOB_RECURSE src CONFIGURE_DEPENDS "src/*.cpp" "src/*.hpp")
 
 add_executable(project-planet-client ${src})
+add_dependencies(project-planet-client Shaders)
 
 target_include_directories(
     project-planet-client

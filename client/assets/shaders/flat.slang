@@ -8,11 +8,24 @@ struct VSOutput {
 	float4 color : COLOR;
 };
 
+struct Nested {
+    float value;
+};
+
+struct UniformTest {
+    int integer;
+    float floater;
+    Nested nested;
+};
+
+[[vk::binding(0, 1)]]
+ConstantBuffer<UniformTest> uniformTest;
+
 [shader("vertex")]
 VSOutput vertexMain(VSInput input) {
 	VSOutput output;
 	output.clipPosition = float4(input.position, 1.0f);
-	output.color = input.color;
+	output.color = input.color + uniformTest.floater;
 	return output;
 }
 

@@ -6,7 +6,6 @@
 #include "engine/core/logging.hpp"
 #include "engine/graphics/geometry.hpp"
 #include "engine/graphics/mesh.hpp"
-#include "engine/graphics/pipeline.hpp"
 #include "engine/graphics/renderer.hpp"
 #include "engine/graphics/shader.hpp"
 #include <memory>
@@ -41,8 +40,8 @@ void App::init(const char *windowTitle) {
 	SDL_CreateWindow(windowTitle, 800, 600, SDL_WINDOW_RESIZABLE);
 	context.renderer.init(context.window);
 
-	std::shared_ptr<Shader> vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/vertex.spv");
-	std::shared_ptr<Shader> fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/fragment.spv");
+	std::shared_ptr<Shader> vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.vert.spv");
+	std::shared_ptr<Shader> fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.frag.spv");
 
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
 	testGeo->setAttribute("position", {0, verts, 3});
