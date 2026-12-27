@@ -56,7 +56,6 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 	ENGINE_ASSERT(reflectionResult == SPV_REFLECT_RESULT_SUCCESS);
 
 	for (const SpvReflectDescriptorBinding* binding : bindings) {
-	    std::cout << "Binding: test" << std::endl;
 		if (binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER
 			|| binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC) {
 			std::cout << "Uniform buffer binding: " << binding->name << std::endl;
@@ -65,7 +64,7 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 			for (size_t i = 0; i < binding->block.member_count; i++) {
 				const SpvReflectBlockVariable* member = &binding->block.members[i];
 				//ONLY WORKS FOR NON-ARRAY AND NON-STRUCT MEMBERS
-				populateUniformMembers(member, member->name, binding->binding);
+				populateUniformMembers(member, "", binding->binding);
 			}
 		}
 	}

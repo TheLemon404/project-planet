@@ -20,12 +20,14 @@ struct UniformTest {
 
 [[vk::binding(0, 1)]]
 ConstantBuffer<UniformTest> uniformTest;
+[[vk::binding(1, 1)]]
+ConstantBuffer<UniformTest> uniformTest2;
 
 [shader("vertex")]
 VSOutput vertexMain(VSInput input) {
 	VSOutput output;
 	output.clipPosition = float4(input.position, 1.0f);
-	output.color = input.color + uniformTest.floater;
+	output.color = input.color + uniformTest.floater + uniformTest2.nested.value;
 	return output;
 }
 
