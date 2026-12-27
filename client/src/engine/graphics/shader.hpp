@@ -21,7 +21,7 @@ struct ShaderReflectionInfo {
 };
 
 class Shader {
-	private:
+        std::string shaderPath;
 		ShaderReflectionInfo reflectionInfo;
 		RendererContext& rendererContext;
 		SDL_GPUShader* handle;
@@ -37,6 +37,7 @@ class Shader {
 
 		SDL_GPUShader* getHandle() { return handle; }
 		const ShaderReflectionInfo& getReflectionInfo() { return reflectionInfo; }
+		const std::string& getShaderPath() { return shaderPath; }
 };
 
 }

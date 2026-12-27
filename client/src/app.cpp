@@ -49,13 +49,12 @@ void App::init(const char *windowTitle) {
 	testGeo->setAttribute("color", {1, colors, 4});
 	testGeo->setIndices(indices);
 
-	testPipeline = std::make_shared<RenderPipeline>(context.renderer.getContext(), *testGeo, vertexShader, fragmentShader);
 	mesh = scene.createEntity();
 	scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
 }
 
 void App::iterate() {
-	context.renderer.render(scene, *testPipeline);
+	context.renderer.render(scene);
 }
 
 SDL_AppResult App::handleEvent(SDL_Event &event) {
@@ -67,7 +66,6 @@ SDL_AppResult App::handleEvent(SDL_Event &event) {
 
 void App::close() {
 	testGeo->dispose();
-	testPipeline->dispose();
 	context.renderer.dispose();
 	SDL_DestroyWindow(context.window);
 }

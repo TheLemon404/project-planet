@@ -10,7 +10,7 @@
 
 using namespace Engine;
 
-Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rendererContext(rendererContext) {
+Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rendererContext(rendererContext), shaderPath(shaderPath) {
 	size_t shaderCodeSize;
 	void* shaderCode = SDL_LoadFile(shaderPath, &shaderCodeSize);
 

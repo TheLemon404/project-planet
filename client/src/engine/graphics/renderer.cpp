@@ -18,7 +18,7 @@ void Renderer::init(SDL_Window *window) {
 	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
 }
 
-void Renderer::render(Scene& scene, RenderPipeline& pipeline) {
+void Renderer::render(Scene& scene) {
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
 	SDL_GPUTexture* swapchainTexture = nullptr;
@@ -42,8 +42,6 @@ void Renderer::render(Scene& scene, RenderPipeline& pipeline) {
 		return;
 	}
 
-	SDL_BindGPUGraphicsPipeline(renderPass, pipeline.getHandle());
-
 	for (auto& entity : scene.getRegistry().view<Mesh>()) {
 		Mesh& mesh = scene.getRegistry().get<Mesh>(entity);
 		std::shared_ptr<Material> material = mesh.getMaterials()[0];
@@ -51,6 +49,9 @@ void Renderer::render(Scene& scene, RenderPipeline& pipeline) {
 
 		std::shared_ptr<Shader> vertexShader = material->getVertexShader();
 		std::shared_ptr<Shader> fragmentShader = material->getFragmentShader();
+
+		std::shared_ptr<RenderPipeline> pipeline = getPipeline(*geometry, vertexShader, fragmentShader);
+		SDL_BindGPUGraphicsPipeline(renderPass, pipeline->getHandle());
 
 		//vertex buffers
 		SDL_GPUBufferBinding bufferBindings[2];
@@ -78,8 +79,24 @@ void Renderer::render(Scene& scene, RenderPipeline& pipeline) {
 void Renderer::dispose() {
 	Shader::clearShaderCache();
 
+	for (auto& entry : pipelineCache) {
+		entry.second->dispose();
+	}
+	pipelineCache.clear();
+
 	if (context.device) {
 		SDL_DestroyGPUDevice(context.device);
 		context.device = nullptr;
 	}
+}
+
+std::shared_ptr<RenderPipeline> Renderer::getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) {
+    uint32_t key = geometry.getGPUBuffers().size()
+        | std::hash<std::string>{}(vertexShader->getShaderPath()) << 8
+        | std::hash<std::string>{}(fragmentShader->getShaderPath()) << 16;
+    if (pipelineCache.contains(key)) return pipelineCache.at(key);
+
+    std::shared_ptr<RenderPipeline> pipeline = std::make_shared<RenderPipeline>(context, geometry, vertexShader, fragmentShader);
+    pipelineCache.emplace(key, pipeline);
+    return pipeline;
 }

@@ -18,7 +18,6 @@ private:
   Scene scene;
   Entity mesh;
   std::shared_ptr<BufferGeometry> testGeo;
-  std::shared_ptr<RenderPipeline> testPipeline;
 
 public:
   App() : context({nullptr, Renderer({})}) {};

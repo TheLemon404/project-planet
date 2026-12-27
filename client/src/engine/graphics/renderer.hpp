@@ -29,10 +29,12 @@ public:
       : settings(settings), context({nullptr, nullptr}) {};
 
   void init(SDL_Window *window);
-  void render(Scene& scene, RenderPipeline& pipeline);
+  void render(Scene& scene);
   void dispose();
 
   RendererContext& getContext() { return context; }
+
+  std::shared_ptr<RenderPipeline> getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
 };
 
 } // namespace Engine
