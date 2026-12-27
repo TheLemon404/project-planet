@@ -16,13 +16,10 @@ void Shader::populateUniformMembers(const SpvReflectBlockVariable* variableRefle
 
 	if (variableReflection->member_count == 0) {
 	    uniformMembers.emplace(memberName, UniformMember{ binding, variableReflection->absolute_offset, variableReflection->size });
-	    std::cout << memberName << "(" << binding << ")" << std::endl;
 	} else {
-	    std::cout << memberName << "(" << binding << ")" << "{" << std::endl;
 		for (uint32_t i = 0; i < variableReflection->member_count; ++i) {
 			populateUniformMembers(&variableReflection->members[i], memberName, binding);
 		}
-		std::cout << "}" << std::endl;
 	}
 }
 
@@ -55,15 +52,17 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 	reflectionResult = spvReflectEnumerateDescriptorBindings(&reflectionModule, &numBindings, bindings.data());
 	ENGINE_ASSERT(reflectionResult == SPV_REFLECT_RESULT_SUCCESS);
 
+	uint32_t expectedUboSet = (sdlShaderStage == SDL_GPU_SHADERSTAGE_VERTEX) ? 1 : 3;
 	for (const SpvReflectDescriptorBinding* binding : bindings) {
 		if (binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER
 			|| binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC) {
-			std::cout << "Uniform buffer binding: " << binding->name << std::endl;
+			if (binding->set != expectedUboSet) {
+				ENGINE_FATAL("Uniform buffer binding set mismatch: {} != {}", binding->set, expectedUboSet);
+			}
 			reflectionInfo.numUniformBuffers++;
 			uniformBlockSize.emplace(binding->binding, binding->block.size);
 			for (size_t i = 0; i < binding->block.member_count; i++) {
 				const SpvReflectBlockVariable* member = &binding->block.members[i];
-				//ONLY WORKS FOR NON-ARRAY AND NON-STRUCT MEMBERS
 				populateUniformMembers(member, "", binding->binding);
 			}
 		}

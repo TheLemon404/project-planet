@@ -18,6 +18,9 @@ public:
 
 	std::shared_ptr<Shader> getVertexShader() { return vertexShader; }
 	std::shared_ptr<Shader> getFragmentShader() { return fragmentShader; }
+
+	template<typename T>
+	void setUniformMemberData(std::string name, const T& data, ShaderType shaderType);
 };
 
 }

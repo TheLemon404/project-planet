@@ -16,17 +16,17 @@ enum class ShaderType {
 };
 
 struct UniformMember {
-	uint32_t binding;
-	uint32_t absoluteOffset;
-	uint32_t size;
+	uint32_t binding = 0;
+	uint32_t absoluteOffset = 0;
+	uint32_t size = 0;
 };
 
 struct ShaderReflectionInfo {
-	uint32_t numSamplers;
-	uint32_t numStorageBuffers;
-	uint32_t numStorageTextures;
-	uint32_t numUniformBuffers;
-	ShaderType type;
+	uint32_t numSamplers = 0;
+	uint32_t numStorageBuffers = 0;
+	uint32_t numStorageTextures = 0;
+	uint32_t numUniformBuffers = 0;
+	ShaderType type = ShaderType::VERTEX;
 };
 
 class Shader {
