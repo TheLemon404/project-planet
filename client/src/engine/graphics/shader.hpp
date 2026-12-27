@@ -2,6 +2,7 @@
 
 #include "SDL3/SDL_gpu.h"
 #include "context.hpp"
+#include "ext/matrix_float4x4.hpp"
 #include <unordered_map>
 #include <string>
 
@@ -31,6 +32,7 @@ class Shader {
 		Shader(RendererContext& rendererContext, const char* shaderPath);
 	public:
 		static std::shared_ptr<Shader> getOrCreate(RendererContext& rendererContext, const char* shaderPath);
+		static void disposeAndRemove(const char* shaderPath);
 		static void clearShaderCache();
 
 		void dispose();

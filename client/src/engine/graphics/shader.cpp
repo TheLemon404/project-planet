@@ -4,6 +4,7 @@
 #include "SDL3/SDL_stdinc.h"
 #include "../core/logging.hpp"
 
+#include <array>
 #include <memory>
 #include <spirv_reflect.h>
 #include <cstdint>
@@ -32,18 +33,26 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 			ENGINE_FATAL("Shader type not recognized for: {}", shaderPath);
 	}
 
+	uint32_t numBindings = 0;
+	reflectionResult = spvReflectEnumerateDescriptorBindings(&reflectionModule, &numBindings, nullptr);
+	ENGINE_ASSERT(reflectionResult == SPV_REFLECT_RESULT_SUCCESS);
+	std::vector<SpvReflectDescriptorBinding*> bindings(numBindings);
+	reflectionResult = spvReflectEnumerateDescriptorBindings(&reflectionModule, &numBindings, bindings.data());
+	ENGINE_ASSERT(reflectionResult == SPV_REFLECT_RESULT_SUCCESS);
+	for (const SpvReflectDescriptorBinding* binding : bindings) {
+		if (binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER
+			|| binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC) {
+			reflectionInfo.numUniformBuffers++;
+		}
+	}
+
 	SDL_GPUShaderCreateInfo shaderInfo{};
 	shaderInfo.code = (uint8_t*)shaderCode;
 	shaderInfo.code_size = shaderCodeSize;
 	shaderInfo.entrypoint = reflectionModule.entry_point_name;
 	shaderInfo.stage = sdlShaderStage;
 	shaderInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
-
-	//in the future, these will be populated via shader reflection
-	shaderInfo.num_samplers = 0;
-	shaderInfo.num_storage_buffers = 0;
-	shaderInfo.num_storage_textures = 0;
-	shaderInfo.num_uniform_buffers = 0;
+	shaderInfo.num_uniform_buffers = reflectionInfo.numUniformBuffers;
 
 	handle = SDL_CreateGPUShader(rendererContext.device, &shaderInfo);
 	SDL_free(shaderCode);
@@ -56,6 +65,13 @@ std::shared_ptr<Shader> Shader::getOrCreate(RendererContext& rendererContext, co
 		shaderCache.emplace(shaderPath, std::shared_ptr<Shader>(new Shader(rendererContext, shaderPath)));
 	}
 	return shaderCache.at(shaderPath);
+}
+
+void Shader::disposeAndRemove(const char* shaderPath) {
+	if (shaderCache.contains(shaderPath)) {
+		shaderCache.at(shaderPath)->dispose();
+		shaderCache.erase(shaderPath);
+	}
 }
 
 void Shader::clearShaderCache() {

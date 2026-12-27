@@ -10,6 +10,14 @@
 
 using namespace Engine;
 
+uint32_t Renderer::hashPipelineKey(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) {
+    uint32_t hash = 0;
+    hash ^= geometry.getIndexBuffer().getSize();
+    hash ^= std::hash<std::shared_ptr<Shader>>()(vertexShader);
+    hash ^= std::hash<std::shared_ptr<Shader>>()(fragmentShader);
+    return hash;
+}
+
 void Renderer::init(SDL_Window *window) {
 	context.window = window;
 	context.device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true, NULL);
@@ -91,12 +99,18 @@ void Renderer::dispose() {
 }
 
 std::shared_ptr<RenderPipeline> Renderer::getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) {
-    uint32_t key = geometry.getGPUBuffers().size()
-        | std::hash<std::string>{}(vertexShader->getShaderPath()) << 8
-        | std::hash<std::string>{}(fragmentShader->getShaderPath()) << 16;
+    uint32_t key = hashPipelineKey(geometry, vertexShader, fragmentShader);
     if (pipelineCache.contains(key)) return pipelineCache.at(key);
 
     std::shared_ptr<RenderPipeline> pipeline = std::make_shared<RenderPipeline>(context, geometry, vertexShader, fragmentShader);
     pipelineCache.emplace(key, pipeline);
     return pipeline;
+}
+
+void Renderer::disposeAndRemovePipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) {
+    uint32_t key = hashPipelineKey(geometry, vertexShader, fragmentShader);
+    if (pipelineCache.contains(key)) {
+        pipelineCache.at(key)->dispose();
+        pipelineCache.erase(key);
+    }
 }

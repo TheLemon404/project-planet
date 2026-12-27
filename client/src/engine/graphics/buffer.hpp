@@ -27,6 +27,7 @@ public:
 	void release();
 
 	SDL_GPUBuffer* getHandle() { return handle; }
+	size_t getSize() { return size; }
 };
 
 }

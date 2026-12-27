@@ -24,6 +24,8 @@ class Renderer {
 
   std::unordered_map<uint32_t, std::shared_ptr<RenderPipeline>> pipelineCache;
 
+  uint32_t hashPipelineKey(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
+
 public:
   Renderer(const RendererSettings settings)
       : settings(settings), context({nullptr, nullptr}) {};
@@ -35,6 +37,7 @@ public:
   RendererContext& getContext() { return context; }
 
   std::shared_ptr<RenderPipeline> getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
+  void disposeAndRemovePipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
 };
 
 } // namespace Engine
