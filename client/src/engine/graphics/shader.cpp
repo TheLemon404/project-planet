@@ -17,6 +17,7 @@ void Shader::populateUniformMembers(const SpvReflectBlockVariable* variableRefle
 	if (variableReflection->member_count == 0) {
 	    uniformMembers.emplace(memberName, UniformMember{ binding, variableReflection->absolute_offset, variableReflection->size });
 	} else {
+		uniformMembers.emplace(memberName, UniformMember{ binding, variableReflection->absolute_offset, variableReflection->size });
 		for (uint32_t i = 0; i < variableReflection->member_count; ++i) {
 			populateUniformMembers(&variableReflection->members[i], memberName, binding);
 		}
@@ -61,6 +62,8 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 			}
 			reflectionInfo.numUniformBuffers++;
 			uniformBlockSize.emplace(binding->binding, binding->block.size);
+			std::string memberName = binding->name;
+			uniformMembers.emplace(memberName, UniformMember{ binding->binding, 0, binding->block.size });
 			for (size_t i = 0; i < binding->block.member_count; i++) {
 				const SpvReflectBlockVariable* member = &binding->block.members[i];
 				populateUniformMembers(member, binding->name, binding->binding);

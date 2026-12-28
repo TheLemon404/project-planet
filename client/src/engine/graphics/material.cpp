@@ -20,9 +20,13 @@ void Material::setBuiltinTransformData(
 	glm::mat4 transform,
 	glm::mat4 view,
 	glm::mat4 projection) {
-	setUniformMemberData("transformData.transform", transform, ShaderType::VERTEX);
-	setUniformMemberData("transformData.view", view, ShaderType::VERTEX);
-	setUniformMemberData("transformData.projection", projection, ShaderType::VERTEX);
+	struct TransformData {
+		glm::mat4 transform;
+		glm::mat4 view;
+		glm::mat4 projection;
+	};
+	TransformData transformData = {transform, view, projection};
+	setUniformMemberData<TransformData>("transformData", transformData, ShaderType::VERTEX);
 }
 
 void Material::uploadUniformData(SDL_GPUCommandBuffer* commandBuffer) {
