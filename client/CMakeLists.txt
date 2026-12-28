@@ -30,6 +30,7 @@ foreach(SLANG_FILE ${SLANG_SOURCES})
     ${SLANG_FILE}
     -target spirv
     -profile spirv_1_0
+    -matrix-layout-column-major
     -fvk-use-entrypoint-name
     -entry vertexMain
     -stage vertex
@@ -40,6 +41,7 @@ foreach(SLANG_FILE ${SLANG_SOURCES})
     ${SLANG_FILE}
     -target spirv
     -profile spirv_1_0
+    -matrix-layout-column-major
     -fvk-use-entrypoint-name
     -entry fragmentMain
     -stage fragment
@@ -58,6 +60,11 @@ file(GLOB_RECURSE src CONFIGURE_DEPENDS "src/*.cpp" "src/*.hpp")
 
 add_executable(project-planet-client ${src})
 add_dependencies(project-planet-client Shaders)
+
+target_compile_definitions(project-planet-client PRIVATE
+    GLM_FORCE_DEPTH_ZERO_TO_ONE
+    GLM_FORCE_LEFT_HANDED # Use if +Z is forward with +X right and +Y up
+)
 
 target_include_directories(
     project-planet-client

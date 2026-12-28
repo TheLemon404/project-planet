@@ -8,6 +8,8 @@
 #include "engine/graphics/mesh.hpp"
 #include "engine/graphics/renderer.hpp"
 #include "engine/graphics/shader.hpp"
+#include "engine/graphics/camera.hpp"
+
 #include <memory>
 #include <spdlog.h>
 #include <stdio.h>
@@ -51,6 +53,8 @@ void App::init(const char *windowTitle) {
 	mesh = scene.createEntity();
 	Mesh& mComp = scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
 	mComp.getMaterials()[0]->setBuiltinTransformData();
+
+	scene.addComponent<PerspectiveCamera>(scene.createEntity());
 }
 
 void App::iterate() {

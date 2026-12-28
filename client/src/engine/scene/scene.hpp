@@ -23,23 +23,33 @@ public:
         registry.destroy(entity.getHandle());
     }
 
+    template<typename T>
+    bool hashAnyComponent() {
+        return registry.view<T>().size() > 0;
+    }
+
+    template<typename T>
+    T& getAnyComponent() {
+        return registry.get<T>(registry.view<T>().front());
+    }
+
     template <typename T, typename... Args>
-    T& addComponent(Entity& entity, Args&&... args) {
+    T& addComponent(Entity entity, Args&&... args) {
         return registry.emplace<T>(entity.getHandle(), T{ std::forward<Args>(args)... });
     }
 
     template<typename T>
-    bool hasComponent(Entity& entity) {
+    bool hasComponent(Entity entity) {
         return registry.any_of<T>(entity.getHandle());
     }
 
     template<typename T>
-    T& getComponent(Entity& entity) {
+    T& getComponent(Entity entity) {
         return registry.get<T>(entity.getHandle());
     }
 
     template<typename T>
-    void removeComponent(Entity& entity) {
+    void removeComponent(Entity entity) {
         registry.remove<T>(entity.getHandle());
     }
 

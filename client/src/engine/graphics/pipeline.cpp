@@ -9,10 +9,15 @@
 using namespace Engine;
 
 RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) : rendererContext(rendererContext) {
+    SDL_GPURasterizerState rasterizerState{};
+    rasterizerState.fill_mode = SDL_GPU_FILLMODE_FILL;
+    rasterizerState.cull_mode = SDL_GPU_CULLMODE_NONE;
+
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.vertex_shader = vertexShader->getHandle();
 	pipelineInfo.fragment_shader = fragmentShader->getHandle();
 	pipelineInfo.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+	pipelineInfo.rasterizer_state = rasterizerState;
 
 	size_t numAttributeBuffers = geometry.getGPUBuffers().size();
 	size_t numAttributes = geometry.getAttributes().size();

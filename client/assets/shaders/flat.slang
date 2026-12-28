@@ -12,8 +12,11 @@ struct VSOutput {
 
 [shader("vertex")]
 VSOutput vertexMain(VSInput input) {
-	VSOutput output;
-	output.clipPosition = mul(float4(input.position, 1.0f), (transformData.transform * transformData.view * transformData.projection));
+    VSOutput output;
+    float4 worldPos = mul(transformData.transform, float4(input.position, 1.0f));
+	float4 viewPos = mul(transformData.view, worldPos);
+	float4 projPos = mul(transformData.projection, viewPos);
+	output.clipPosition = projPos;
 	output.color = input.color;
 	return output;
 }

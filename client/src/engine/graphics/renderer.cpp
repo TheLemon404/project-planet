@@ -1,5 +1,6 @@
 #include "renderer.hpp"
 #include "SDL3/SDL_gpu.h"
+#include "camera.hpp"
 #include "geometry.hpp"
 #include "mesh.hpp"
 #include "pipeline.hpp"
@@ -9,6 +10,8 @@
 #include <stdio.h>
 
 using namespace Engine;
+
+constexpr glm::vec3 GLOBAL_UP = glm::vec3(0.0f, 1.0f, 0.0f);
 
 uint32_t Renderer::hashPipelineKey(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) {
     uint32_t hash = 0;
@@ -27,12 +30,19 @@ void Renderer::init(SDL_Window *window) {
 }
 
 void Renderer::render(Scene& scene) {
+    ENGINE_ASSERT(scene.hashAnyComponent<PerspectiveCamera>());
+
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
 	SDL_GPUTexture* swapchainTexture = nullptr;
 	uint32_t width, height;
 	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, context.window, &swapchainTexture, &width, &height);
 	if (!swapchainTexture) {
+		SDL_SubmitGPUCommandBuffer(commandBuffer);
+		return;
+	}
+
+	if (width == 0 || height == 0) {
 		SDL_SubmitGPUCommandBuffer(commandBuffer);
 		return;
 	}
@@ -50,8 +60,14 @@ void Renderer::render(Scene& scene) {
 		return;
 	}
 
+	PerspectiveCamera& camera = scene.getAnyComponent<PerspectiveCamera>();
+	camera.updateAspect((float)width / (float)height);
+
 	for (auto& entity : scene.getRegistry().view<Mesh>()) {
 		Mesh& mesh = scene.getRegistry().get<Mesh>(entity);
+		Transform& meshTransform = scene.getRegistry().get<Transform>(entity);
+		meshTransform.updateMatrix();
+
 		std::shared_ptr<Material> material = mesh.getMaterials()[0];
 		std::shared_ptr<BufferGeometry> geometry = mesh.getGeometry();
 
@@ -74,6 +90,8 @@ void Renderer::render(Scene& scene) {
 		indexBinding.buffer = geometry->getIndexBuffer().getHandle();
 		indexBinding.offset = 0;
 		SDL_BindGPUIndexBuffer(renderPass, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+
+		material->setBuiltinTransformData(meshTransform.matrix, camera.getViewMatrix(GLOBAL_UP), camera.getProjectionMatrix());
 
 		material->uploadUniformData(commandBuffer);
 
