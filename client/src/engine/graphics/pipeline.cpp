@@ -11,7 +11,8 @@ using namespace Engine;
 RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) : rendererContext(rendererContext) {
     SDL_GPURasterizerState rasterizerState{};
     rasterizerState.fill_mode = SDL_GPU_FILLMODE_FILL;
-    rasterizerState.cull_mode = SDL_GPU_CULLMODE_NONE;
+    rasterizerState.cull_mode = SDL_GPU_CULLMODE_FRONT;
+    rasterizerState.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
 
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.vertex_shader = vertexShader->getHandle();
