@@ -30,7 +30,8 @@ void Renderer::init(SDL_Window *window) {
 }
 
 void Renderer::render(Scene& scene) {
-    ENGINE_ASSERT(scene.hashAnyComponent<PerspectiveCamera>());
+    ENGINE_ASSERT(scene.hashAnyComponent<PerspectiveCamera>() || scene.hashAnyComponent<OrthographicCamera>());
+    bool hasPerspectiveCamera = scene.hashAnyComponent<PerspectiveCamera>();
 
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
@@ -60,8 +61,17 @@ void Renderer::render(Scene& scene) {
 		return;
 	}
 
-	PerspectiveCamera& camera = scene.getAnyComponent<PerspectiveCamera>();
-	camera.updateAspect((float)width / (float)height);
+	Camera* camera = nullptr;
+
+	if (hasPerspectiveCamera) {
+		PerspectiveCamera& persCam = scene.getAnyComponent<PerspectiveCamera>();
+		camera = &persCam;
+	} else {
+		OrthographicCamera& orthoCam = scene.getAnyComponent<OrthographicCamera>();
+		camera = &orthoCam;
+	}
+
+	camera->updateAspect((float)width / (float)height);
 
 	for (auto& entity : scene.getRegistry().view<Mesh>()) {
 		Mesh& mesh = scene.getRegistry().get<Mesh>(entity);
@@ -91,7 +101,7 @@ void Renderer::render(Scene& scene) {
 		indexBinding.offset = 0;
 		SDL_BindGPUIndexBuffer(renderPass, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
 
-		material->setBuiltinTransformData(meshTransform.matrix, camera.getViewMatrix(GLOBAL_UP), camera.getProjectionMatrix());
+		material->setBuiltinTransformData(meshTransform.matrix, camera->getViewMatrix(GLOBAL_UP), camera->getProjectionMatrix());
 
 		material->uploadUniformData(commandBuffer);
 
