@@ -16,6 +16,15 @@ Material::Material(std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader>
     }
 }
 
+void Material::setBuiltinTransformData(
+	glm::mat4 transform,
+	glm::mat4 view,
+	glm::mat4 projection) {
+	setUniformMemberData("transformData.transform", transform, ShaderType::VERTEX);
+	setUniformMemberData("transformData.view", view, ShaderType::VERTEX);
+	setUniformMemberData("transformData.projection", projection, ShaderType::VERTEX);
+}
+
 void Material::uploadUniformData(SDL_GPUCommandBuffer* commandBuffer) {
     for (const auto& [binding, blockData] : vertexShaderBlockData) {
         SDL_PushGPUVertexUniformData(commandBuffer, binding, blockData.data(), blockData.size());

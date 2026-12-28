@@ -1,6 +1,7 @@
 #pragma once
 
 #include <entt/entt.hpp>
+#include "../core/transform.hpp"
 
 #include "entity.hpp"
 #include "entt/entity/fwd.hpp"
@@ -13,7 +14,9 @@ private:
 
 public:
     Entity createEntity() {
-        return { registry.create(), this };
+        entt::entity e = registry.create();
+        registry.emplace<Transform>(e);
+        return { e, this };
     }
 
     void remove(Entity& entity) {
@@ -21,8 +24,13 @@ public:
     }
 
     template <typename T, typename... Args>
-    void addComponent(Entity& entity, Args&&... args) {
-        registry.emplace<T>(entity.getHandle(), T{ std::forward<Args>(args)... });
+    T& addComponent(Entity& entity, Args&&... args) {
+        return registry.emplace<T>(entity.getHandle(), T{ std::forward<Args>(args)... });
+    }
+
+    template<typename T>
+    bool hasComponent(Entity& entity) {
+        return registry.any_of<T>(entity.getHandle());
     }
 
     template<typename T>

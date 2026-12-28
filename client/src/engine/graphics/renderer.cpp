@@ -77,8 +77,7 @@ void Renderer::render(Scene& scene) {
 
 		material->uploadUniformData(commandBuffer);
 
-		SDL_DrawGPUIndexedPrimitives(renderPass, 6, 1, 0, 0, 0);
-
+		SDL_DrawGPUIndexedPrimitives(renderPass, mesh.getGeometry()->numIndices(), 1, 0, 0, 0);
 	}
 
 	SDL_EndGPURenderPass(renderPass);

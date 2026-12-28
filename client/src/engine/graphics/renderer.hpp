@@ -6,7 +6,6 @@
 
 
 #include "../scene/scene.hpp"
-#include "buffer.hpp"
 #include "context.hpp"
 #include "geometry.hpp"
 #include "pipeline.hpp"

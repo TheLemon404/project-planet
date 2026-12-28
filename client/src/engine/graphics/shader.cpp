@@ -63,7 +63,7 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 			uniformBlockSize.emplace(binding->binding, binding->block.size);
 			for (size_t i = 0; i < binding->block.member_count; i++) {
 				const SpvReflectBlockVariable* member = &binding->block.members[i];
-				populateUniformMembers(member, "", binding->binding);
+				populateUniformMembers(member, binding->name, binding->binding);
 			}
 		}
 	}

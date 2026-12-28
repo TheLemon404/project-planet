@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../core/logging.hpp"
 #include "buffer.hpp"
 #include "context.hpp"
 #include <glm.hpp>
@@ -52,6 +53,12 @@ public:
 	void removeAttribute(const std::string& name);
 	void setIndices(std::vector<uint32_t>& indices);
 	GPUBuffer& getIndexBuffer() { return *indexBuffer; }
+
+	size_t numIndices() { return indices.size(); }
+	size_t numEntries(std::string& name) {
+	    ENGINE_ASSERT(attributes.contains(name));
+		return attributes.at(name).data.size() / attributes.at(name).stride;
+	}
 
 	void dispose();
 };

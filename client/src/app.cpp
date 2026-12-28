@@ -49,8 +49,8 @@ void App::init(const char *windowTitle) {
 	testGeo->setIndices(indices);
 
 	mesh = scene.createEntity();
-	scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
-	scene.getComponent<Mesh>(mesh).getMaterials()[0]->setUniformMemberData<float>("floater", 0.5f, ShaderType::VERTEX);
+	Mesh& mComp = scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
+	mComp.getMaterials()[0]->setBuiltinTransformData();
 }
 
 void App::iterate() {

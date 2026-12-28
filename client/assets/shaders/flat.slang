@@ -1,3 +1,5 @@
+import transform;
+
 struct VSInput {
 	[[vk::location(0)]] float3 position : POSITION;
 	[[vk::location(1)]] float4 color : COLOR;
@@ -8,26 +10,11 @@ struct VSOutput {
 	float4 color : COLOR;
 };
 
-struct Nested {
-    float value;
-};
-
-struct UniformTest {
-    int integer;
-    float floater;
-    Nested nested;
-};
-
-[[vk::binding(0, 1)]]
-ConstantBuffer<UniformTest> uniformTest;
-[[vk::binding(1, 1)]]
-ConstantBuffer<UniformTest> uniformTest2;
-
 [shader("vertex")]
 VSOutput vertexMain(VSInput input) {
 	VSOutput output;
-	output.clipPosition = float4(input.position, 1.0f);
-	output.color = input.color + uniformTest.floater + uniformTest2.nested.value;
+	output.clipPosition = mul(float4(input.position, 1.0f), (transformData.transform * transformData.view * transformData.projection));
+	output.color = input.color;
 	return output;
 }
 

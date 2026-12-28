@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.31)
 project("project-planet")
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -20,9 +20,30 @@ foreach(SLANG_FILE ${SLANG_SOURCES})
 
   add_custom_command(
     OUTPUT ${VERT_SPV} ${FRAG_SPV}
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/assets/shaders"
-    COMMAND slangc ${SLANG_FILE} -target spirv -profile spirv_1_0 -fvk-use-entrypoint-name -entry vertexMain -stage vertex -o ${VERT_SPV}
-    COMMAND slangc ${SLANG_FILE} -target spirv -profile spirv_1_0 -fvk-use-entrypoint-name -entry fragmentMain -stage fragment -o ${FRAG_SPV}
+    COMMAND
+    ${CMAKE_COMMAND}
+    -E make_directory
+    "${CMAKE_CURRENT_BINARY_DIR}/assets/shaders"
+    COMMAND
+    slangc
+    -I "${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/modules"
+    ${SLANG_FILE}
+    -target spirv
+    -profile spirv_1_0
+    -fvk-use-entrypoint-name
+    -entry vertexMain
+    -stage vertex
+    -o ${VERT_SPV}
+    COMMAND
+    slangc
+    -I "${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/modules"
+    ${SLANG_FILE}
+    -target spirv
+    -profile spirv_1_0
+    -fvk-use-entrypoint-name
+    -entry fragmentMain
+    -stage fragment
+    -o ${FRAG_SPV}
     DEPENDS ${SLANG_FILE}
     COMMENT "Compiling ${SHADER_NAME}.slang to SPIR-V"
   )
@@ -46,6 +67,7 @@ target_include_directories(
     "vendor/spirv-reflect"
     "vendor/spdlog/include/spdlog"
     "vendor/stduuid/include"
+    "vendor/cpptrace/include"
     )
 target_link_libraries(
     project-planet-client
@@ -55,6 +77,7 @@ target_link_libraries(
     spdlog::spdlog
     stduuid
     EnTT::EnTT
+    cpptrace::cpptrace
     )
 
 #COPY FRESH ASSETS FOLDER TO BUILD DIR
