@@ -51,6 +51,7 @@ void App::init(const char *windowTitle) {
 	testGeo->setIndices(indices);
 
 	mesh = scene.createEntity();
+	scene.addComponent<Transform>(mesh);
 	Mesh& mComp = scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
 	mComp.getMaterials()[0]->setBuiltinTransformData();
 

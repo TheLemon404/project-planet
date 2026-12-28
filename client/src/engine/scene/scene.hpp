@@ -15,7 +15,6 @@ private:
 public:
     Entity createEntity() {
         entt::entity e = registry.create();
-        registry.emplace<Transform>(e);
         return { e, this };
     }
 

@@ -7,7 +7,6 @@
 namespace Engine {
 
 class Transform {
-
 public:
     void updateMatrix();
 
