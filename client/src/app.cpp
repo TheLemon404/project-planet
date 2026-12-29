@@ -29,6 +29,13 @@ static std::vector<float> colors = {
     1.0f, 1.0f, 1.0f, 1.0f
 };
 
+static std::vector<float> uvs = {
+    0.0f, 0.0f,
+    1.0f, 0.0f,
+    1.0f, 1.0f,
+    0.0f, 1.0f
+};
+
 static std::vector<uint32_t> indices = {
     0, 1, 2,  // First triangle (Bottom-Left -> Bottom-Right -> Top-Right)
     2, 3, 0   // Second triangle (Top-Right -> Top-Left -> Bottom-Left)};
@@ -48,6 +55,7 @@ void App::init(const char *windowTitle) {
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
 	testGeo->setAttribute("position", {0, verts, 3});
 	testGeo->setAttribute("color", {1, colors, 4});
+	testGeo->setAttribute("uv", {2, uvs, 2});
 	testGeo->setIndices(indices);
 
 	mesh = scene.createEntity();

@@ -25,6 +25,8 @@ struct VertexAttribute {
 	VertexAttribute(size_t location, std::vector<float>& data, size_t stride)
 		: location(location), data(data), stride(stride) {
 		switch (stride) {
+		    case 1: format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT; break;
+		    case 2: format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2; break;
 			case 3: format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3; break;
 			case 4: format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4; break;
 			default: format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4; break;

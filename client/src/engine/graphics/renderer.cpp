@@ -50,7 +50,12 @@ void Renderer::render(Scene& scene) {
 
 	//clear color
 	SDL_GPUColorTargetInfo colorTargetInfo{};
-	colorTargetInfo.clear_color = {255/255.0f, 219/255.0f, 187/255.0f, 255/255.0f};
+	colorTargetInfo.clear_color = {
+		settings.clearColor.r,
+		settings.clearColor.g,
+		settings.clearColor.b,
+		settings.clearColor.a
+	};
 	colorTargetInfo.load_op = SDL_GPU_LOADOP_CLEAR;
 	colorTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
 	colorTargetInfo.texture = swapchainTexture;
@@ -88,12 +93,12 @@ void Renderer::render(Scene& scene) {
 		SDL_BindGPUGraphicsPipeline(renderPass, pipeline->getHandle());
 
 		//vertex buffers
-		SDL_GPUBufferBinding bufferBindings[2];
-		bufferBindings[0].buffer = geometry->getGPUBuffer("position").getHandle();
-		bufferBindings[0].offset = 0;
-		bufferBindings[1].buffer = geometry->getGPUBuffer("color").getHandle();
-		bufferBindings[1].offset = 0;
-		SDL_BindGPUVertexBuffers(renderPass, 0, bufferBindings, 2);
+		SDL_GPUBufferBinding bufferBindings[geometry->getAttributes().size()];
+		for (auto& [name, attribute] : geometry->getAttributes()) {
+			bufferBindings[attribute.location].buffer = geometry->getGPUBuffer(name).getHandle();
+			bufferBindings[attribute.location].offset = 0;
+		}
+		SDL_BindGPUVertexBuffers(renderPass, 0, bufferBindings, geometry->getAttributes().size());
 
 		//index buffer
 		SDL_GPUBufferBinding indexBinding{};

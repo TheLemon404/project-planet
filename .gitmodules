@@ -19,3 +19,6 @@
 [submodule "client/vendor/cpptrace"]
 	path = client/vendor/cpptrace
 	url = https://github.com/jeremy-rifkin/cpptrace.git
+[submodule "client/vendor/manifold"]
+	path = client/vendor/manifold
+	url = https://github.com/elalish/manifold.git
