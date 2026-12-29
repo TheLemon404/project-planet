@@ -21,12 +21,36 @@ uint32_t Renderer::hashPipelineKey(BufferGeometry& geometry, std::shared_ptr<Sha
     return hash;
 }
 
+SDL_GPUTextureFormat getSupportedDepthFormat(SDL_GPUDevice* device) {
+    SDL_GPUTextureFormat candidates[] = {
+        SDL_GPU_TEXTUREFORMAT_D32_FLOAT,
+        SDL_GPU_TEXTUREFORMAT_D24_UNORM,
+        SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT,
+        SDL_GPU_TEXTUREFORMAT_D24_UNORM_S8_UINT,
+        SDL_GPU_TEXTUREFORMAT_D16_UNORM
+    };
+
+    for (SDL_GPUTextureFormat format : candidates) {
+        if (SDL_GPUTextureSupportsFormat(
+                device,
+                format,
+                SDL_GPU_TEXTURETYPE_2D,
+                SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET)) {
+            return format;
+        }
+    }
+    return SDL_GPU_TEXTUREFORMAT_INVALID;
+}
+
 void Renderer::init(SDL_Window *window) {
 	context.window = window;
 	context.device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true, NULL);
 	ENGINE_ASSERT(context.device);
 
 	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
+
+	SDL_GPUTextureFormat depthFormat = getSupportedDepthFormat(context.device);
+	ENGINE_ASSERT(depthFormat != SDL_GPU_TEXTUREFORMAT_INVALID);
 }
 
 void Renderer::render(Scene& scene) {
@@ -43,12 +67,44 @@ void Renderer::render(Scene& scene) {
 		return;
 	}
 
+	SDL_GPUTextureFormat depthFormat = getSupportedDepthFormat(context.device);
+
+	if (!depthTexture || width != depthTextureWidth || height != depthTextureHeight) {
+		if (depthTexture) {
+			SDL_ReleaseGPUTexture(context.device, depthTexture);
+		}
+		SDL_GPUTextureCreateInfo depthTextureInfo = {
+		    .type = SDL_GPU_TEXTURETYPE_2D,
+			.format = depthFormat,
+			.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET,
+			.width = width,
+			.height = height,
+			.layer_count_or_depth = 1,
+			.num_levels = 1
+		};
+		depthTexture = SDL_CreateGPUTexture(context.device, &depthTextureInfo);
+		depthTextureWidth = width;
+		depthTextureHeight = height;
+
+		ENGINE_ASSERT(depthTexture);
+	}
+
 	if (width == 0 || height == 0) {
 		SDL_SubmitGPUCommandBuffer(commandBuffer);
 		return;
 	}
 
 	//clear color
+	SDL_GPUDepthStencilTargetInfo depthStencilTargetInfo{};
+	depthStencilTargetInfo.clear_depth = 1.0f;
+	depthStencilTargetInfo.clear_stencil = 0.0f;
+	depthStencilTargetInfo.load_op = SDL_GPU_LOADOP_CLEAR;
+	depthStencilTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
+	depthStencilTargetInfo.stencil_load_op = SDL_GPU_LOADOP_CLEAR;
+	depthStencilTargetInfo.stencil_store_op = SDL_GPU_STOREOP_STORE;
+	depthStencilTargetInfo.cycle = true;
+	depthStencilTargetInfo.texture = depthTexture;
+
 	SDL_GPUColorTargetInfo colorTargetInfo{};
 	colorTargetInfo.clear_color = {
 		settings.clearColor.r,
@@ -60,7 +116,7 @@ void Renderer::render(Scene& scene) {
 	colorTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
 	colorTargetInfo.texture = swapchainTexture;
 
-	SDL_GPURenderPass* renderPass = SDL_BeginGPURenderPass(commandBuffer, &colorTargetInfo, 1, nullptr);
+	SDL_GPURenderPass* renderPass = SDL_BeginGPURenderPass(commandBuffer, &colorTargetInfo, 1, &depthStencilTargetInfo);
 	if (!renderPass) {
 		SDL_SubmitGPUCommandBuffer(commandBuffer);
 		return;
@@ -89,7 +145,9 @@ void Renderer::render(Scene& scene) {
 		std::shared_ptr<Shader> vertexShader = material->getVertexShader();
 		std::shared_ptr<Shader> fragmentShader = material->getFragmentShader();
 
-		std::shared_ptr<RenderPipeline> pipeline = getPipeline(*geometry, vertexShader, fragmentShader);
+		std::shared_ptr<RenderPipeline> pipeline = getPipeline(*geometry, vertexShader, fragmentShader, {
+		    .depthFormat = depthFormat
+		});
 		SDL_BindGPUGraphicsPipeline(renderPass, pipeline->getHandle());
 
 		//vertex buffers
@@ -132,11 +190,11 @@ void Renderer::dispose() {
 	}
 }
 
-std::shared_ptr<RenderPipeline> Renderer::getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) {
+std::shared_ptr<RenderPipeline> Renderer::getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader, PipelineSettings settings) {
     uint32_t key = hashPipelineKey(geometry, vertexShader, fragmentShader);
     if (pipelineCache.contains(key)) return pipelineCache.at(key);
 
-    std::shared_ptr<RenderPipeline> pipeline = std::make_shared<RenderPipeline>(context, geometry, vertexShader, fragmentShader);
+    std::shared_ptr<RenderPipeline> pipeline = std::make_shared<RenderPipeline>(context, geometry, vertexShader, fragmentShader, settings);
     pipelineCache.emplace(key, pipeline);
     return pipeline;
 }

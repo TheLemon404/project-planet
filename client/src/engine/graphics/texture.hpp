@@ -1,0 +1,12 @@
+#pragma once
+
+namespace Engine {
+
+class Texture {
+public:
+    Texture() = default;
+    ~Texture() = default;
+
+};
+
+}

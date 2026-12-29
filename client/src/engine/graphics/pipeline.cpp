@@ -8,7 +8,7 @@
 
 using namespace Engine;
 
-RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader) : rendererContext(rendererContext) {
+RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader, PipelineSettings settings) : rendererContext(rendererContext) {
     SDL_GPURasterizerState rasterizerState{};
     rasterizerState.fill_mode = SDL_GPU_FILLMODE_FILL;
     rasterizerState.cull_mode = SDL_GPU_CULLMODE_BACK;
@@ -19,6 +19,10 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry&
 	pipelineInfo.fragment_shader = fragmentShader->getHandle();
 	pipelineInfo.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
 	pipelineInfo.rasterizer_state = rasterizerState;
+
+	pipelineInfo.depth_stencil_state.enable_depth_test = settings.depthTest;
+	pipelineInfo.depth_stencil_state.enable_depth_write = settings.depthWrite;
+	pipelineInfo.depth_stencil_state.compare_op = settings.depthCompareOp;
 
 	size_t numAttributeBuffers = geometry.getGPUBuffers().size();
 	size_t numAttributes = geometry.getAttributes().size();
@@ -55,6 +59,8 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry&
 	colorTargetDesc[0] = {};
 	colorTargetDesc[0].format = SDL_GetGPUSwapchainTextureFormat(rendererContext.device, rendererContext.window);
 
+	pipelineInfo.target_info.has_depth_stencil_target = true;
+	pipelineInfo.target_info.depth_stencil_format = settings.depthFormat;
 	pipelineInfo.target_info.num_color_targets = 1;
 	pipelineInfo.target_info.color_target_descriptions = colorTargetDesc;
 

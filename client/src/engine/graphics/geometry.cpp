@@ -6,6 +6,8 @@
 using namespace Engine;
 
 void BufferGeometry::fromManifold(manifold::Manifold& manifold) {
+    ENGINE_ASSERT(manifold.NumVert() > 0);
+
     manifold = manifold.CalculateNormals(0);
     manifold::MeshGL glMesh = manifold.GetMeshGL();
 
@@ -51,6 +53,8 @@ void BufferGeometry::fromManifold(manifold::Manifold& manifold) {
 }
 
 void BufferGeometry::setAttribute(const std::string& name, VertexAttribute attribute) {
+    ENGINE_ASSERT(attribute.data.size() > 0);
+
 	if (attributes.find(name) != attributes.end()) {
 		attributeBuffers.at(name).release();
 		attributeBuffers.erase(name);

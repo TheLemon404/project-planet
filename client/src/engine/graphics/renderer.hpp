@@ -22,6 +22,10 @@ class Renderer {
   const RendererSettings settings;
   RendererContext context;
 
+  SDL_GPUTexture* depthTexture = nullptr;
+  uint32_t depthTextureWidth = 0;
+  uint32_t depthTextureHeight = 0;
+
   std::unordered_map<uint32_t, std::shared_ptr<RenderPipeline>> pipelineCache;
 
   uint32_t hashPipelineKey(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
@@ -36,7 +40,7 @@ public:
 
   RendererContext& getContext() { return context; }
 
-  std::shared_ptr<RenderPipeline> getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
+  std::shared_ptr<RenderPipeline> getPipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader, PipelineSettings settings = {});
   void disposeAndRemovePipeline(BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader);
 };
 
