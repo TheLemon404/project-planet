@@ -1,18 +1,4 @@
-import transform;
-
-struct VSInput {
-	[[vk::location(0)]] float3 position : POSITION;
-    [[vk::location(1)]] float4 color : COLOR;
-    [[vk::location(2)]] float3 normal : NORMAL;
-	[[vk::location(3)]] float2 uv : UV;
-};
-
-struct VSOutput {
-	float4 clipPosition : SV_Position;
-    float4 color : COLOR;
-    float3 normal : NORMAL;
-    float2 uv : UV;
-};
+import builtin;
 
 [shader("vertex")]
 VSOutput vertexMain(VSInput input) {

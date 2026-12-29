@@ -69,7 +69,7 @@ void App::init(const char *windowTitle) {
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
 	testGeo->fromManifold(combined);
 
-	mesh = scene.createEntity();
+	mesh = scene.createEntity("Mesh");
 	scene.addComponent<Transform>(mesh);
 	Mesh& mComp = scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
 	mComp.getMaterials()[0]->setBuiltinTransformData();
@@ -79,6 +79,9 @@ void App::init(const char *windowTitle) {
 }
 
 void App::iterate() {
+    Entity e = scene.getEntityByName("Mesh");
+    Transform& transform = scene.getComponent<Transform>(e);
+    transform.rotation = glm::rotate(transform.rotation, glm::radians(1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 	context.renderer.render(scene);
 }
 

@@ -26,9 +26,9 @@ void BufferGeometry::fromManifold(manifold::Manifold& manifold) {
         normals[i * 3 + 1] = n[1];
         normals[i * 3 + 2] = n[2];
         //user defined
-        colors[i * 4] = 0.0f;
-        colors[i * 4 + 1] = 0.0f;
-        colors[i * 4 + 2] = 0.0f;
+        colors[i * 4] = 1.0f;
+        colors[i * 4 + 1] = 1.0f;
+        colors[i * 4 + 2] = 1.0f;
         colors[i * 4 + 3] = 1.0f;
         //user defined
         uvs[i * 2] = 0.0f;

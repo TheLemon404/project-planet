@@ -10,16 +10,28 @@ namespace Engine {
 
 class Scene {
 private:
+    std::unordered_map<std::string, Entity> namedEntities;
     entt::registry registry;
 
 public:
-    Entity createEntity() {
+    Entity createEntity(std::string name = "") {
         entt::entity e = registry.create();
-        return { e, this };
+        Entity entity = { e, this, name };
+        if (!name.empty()) namedEntities[name] = entity;
+        return entity;
     }
 
     void remove(Entity& entity) {
         registry.destroy(entity.getHandle());
+        if (!entity.getName().empty()) namedEntities.erase(entity.getName());
+    }
+
+    Entity getEntityByName(std::string name) {
+        return namedEntities[name];
+    }
+
+    bool hasEntityByName(std::string name) {
+        return namedEntities.find(name) != namedEntities.end();
     }
 
     template<typename T>
