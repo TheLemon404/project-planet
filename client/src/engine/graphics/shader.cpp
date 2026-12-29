@@ -83,6 +83,8 @@ Shader::Shader(RendererContext& rendererContext, const char *shaderPath) : rende
 	SDL_free(shaderCode);
 
 	ENGINE_ASSERT(handle);
+
+	ENGINE_LOG_INFO("Shader created: {}", shaderPath);
 }
 
 std::shared_ptr<Shader> Shader::getOrCreate(RendererContext& rendererContext, const char* shaderPath) {

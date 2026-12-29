@@ -8,10 +8,11 @@ namespace Engine {
 class Camera {
 protected:
     float aspect = 1.0f;
+
+public:
 	glm::vec3 position = glm::vec3(0, 0, -1.0f);
 	glm::quat rotation = glm::identity<glm::quat>();
 
-public:
    	void updateAspect(float aspect) {
 		this->aspect = aspect;
 	}

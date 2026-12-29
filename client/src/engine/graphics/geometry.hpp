@@ -3,6 +3,7 @@
 #include "../core/logging.hpp"
 #include "buffer.hpp"
 #include "context.hpp"
+#include "manifold/manifold.h"
 #include <glm.hpp>
 #include <map>
 #include <string>
@@ -45,6 +46,8 @@ class BufferGeometry {
 public:
 	BufferGeometry(RendererContext& rendererContext) : rendererContext(rendererContext) {}
 	~BufferGeometry() { dispose(); }
+
+	void fromManifold(manifold::Manifold& manifold);
 
 	std::map<std::string, VertexAttribute>& getAttributes() { return attributes; }
 	std::map<std::string, GPUBuffer>& getGPUBuffers() { return attributeBuffers; }

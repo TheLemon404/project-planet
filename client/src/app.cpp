@@ -10,6 +10,7 @@
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/camera.hpp"
 
+#include <manifold/manifold.h>
 #include <memory>
 #include <spdlog.h>
 #include <stdio.h>
@@ -36,6 +37,14 @@ static std::vector<float> uvs = {
     0.0f, 1.0f
 };
 
+static std::vector<float> normals = {
+    0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, 1.0f
+};
+
+
 static std::vector<uint32_t> indices = {
     0, 1, 2,  // First triangle (Bottom-Left -> Bottom-Right -> Top-Right)
     2, 3, 0   // Second triangle (Top-Right -> Top-Left -> Bottom-Left)};
@@ -52,18 +61,21 @@ void App::init(const char *windowTitle) {
 	std::shared_ptr<Shader> vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.vert.spv");
 	std::shared_ptr<Shader> fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.frag.spv");
 
+	manifold::Manifold sphere = manifold::Manifold::Sphere(3.0f, {.segments = 16});
+	manifold::Manifold cube = manifold::Manifold::Cube({2.0f, 2.0f, 10.0f}, true);
+	cube = cube.Translate({0, -2.0f, 0.0f});
+	manifold::Manifold combined = sphere - cube;
+
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
-	testGeo->setAttribute("position", {0, verts, 3});
-	testGeo->setAttribute("color", {1, colors, 4});
-	testGeo->setAttribute("uv", {2, uvs, 2});
-	testGeo->setIndices(indices);
+	testGeo->fromManifold(combined);
 
 	mesh = scene.createEntity();
 	scene.addComponent<Transform>(mesh);
 	Mesh& mComp = scene.addComponent<Mesh>(mesh, Mesh(testGeo, {std::make_shared<Material>(vertexShader, fragmentShader)}));
 	mComp.getMaterials()[0]->setBuiltinTransformData();
 
-	scene.addComponent<PerspectiveCamera>(scene.createEntity());
+	PerspectiveCamera& cam = scene.addComponent<PerspectiveCamera>(scene.createEntity());
+	cam.position.z = -10.0f;
 }
 
 void App::iterate() {

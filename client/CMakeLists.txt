@@ -6,8 +6,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+#spirv-reflect settings
 set(SPIRV_REFLECT_STATIC_LIB ON CACHE BOOL "" FORCE)
 set(SPIRV_REFLECT_EXECUTABLE OFF CACHE BOOL "" FORCE)
+
+#manifold settings
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_TEST OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_PYBIND OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_JSBIND OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_PAR OFF CACHE BOOL "" FORCE) # Set to ON if you want TBB multithreading
 
 #compile shaders
 file(GLOB SLANG_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/*.slang")
@@ -75,6 +83,7 @@ target_include_directories(
     "vendor/spdlog/include/spdlog"
     "vendor/stduuid/include"
     "vendor/cpptrace/include"
+    "vendor/manifold/include"
     )
 target_link_libraries(
     project-planet-client
@@ -85,6 +94,7 @@ target_link_libraries(
     stduuid
     EnTT::EnTT
     cpptrace::cpptrace
+    manifold::manifold
     )
 
 #COPY FRESH ASSETS FOLDER TO BUILD DIR

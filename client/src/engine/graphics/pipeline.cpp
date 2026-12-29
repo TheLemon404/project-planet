@@ -60,6 +60,8 @@ RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry&
 
 	handle = SDL_CreateGPUGraphicsPipeline(rendererContext.device, &pipelineInfo);
 	ENGINE_ASSERT(handle);
+
+	ENGINE_LOG_INFO("Pipeline created for shaders: {} {}", vertexShader->getShaderPath(), fragmentShader->getShaderPath());
 }
 
 void RenderPipeline::dispose() {

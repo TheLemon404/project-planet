@@ -1,8 +1,54 @@
 #include "geometry.hpp"
 #include "buffer.hpp"
 #include "../core/logging.hpp"
+#include "manifold/common.h"
 
 using namespace Engine;
+
+void BufferGeometry::fromManifold(manifold::Manifold& manifold) {
+    manifold = manifold.CalculateNormals(0);
+    manifold::MeshGL glMesh = manifold.GetMeshGL();
+
+    std::vector<float> vertices(glMesh.NumVert() * 3);
+    std::vector<float> colors(glMesh.NumVert() * 4);
+    std::vector<float> normals(glMesh.NumVert() * 3);
+    std::vector<float> uvs(glMesh.NumVert() * 2);
+    std::vector<uint32_t> indices(glMesh.NumTri() * 3);
+
+    for (size_t i = 0; i < glMesh.NumVert(); i++) {
+        size_t offset = i * glMesh.numProp;
+        const float* v = &glMesh.vertProperties[offset];
+        vertices[i * 3] = v[0];
+        vertices[i * 3 + 1] = v[1];
+        vertices[i * 3 + 2] = v[2];
+        const float* n = &glMesh.vertProperties[offset + 3];
+        normals[i * 3] = n[0];
+        normals[i * 3 + 1] = n[1];
+        normals[i * 3 + 2] = n[2];
+        //user defined
+        colors[i * 4] = 0.0f;
+        colors[i * 4 + 1] = 0.0f;
+        colors[i * 4 + 2] = 0.0f;
+        colors[i * 4 + 3] = 1.0f;
+        //user defined
+        uvs[i * 2] = 0.0f;
+        uvs[i * 2 + 1] = 0.0f;
+    }
+
+    for (size_t i = 0; i < glMesh.NumTri(); i++) {
+        size_t offset = i * 3;
+        const uint32_t* tri = &glMesh.triVerts[offset];
+        indices[i * 3] = tri[0];
+        indices[i * 3 + 1] = tri[1];
+        indices[i * 3 + 2] = tri[2];
+    }
+
+    setAttribute("position", { 0, vertices, 3 });
+    setAttribute("normal", { 1, colors, 4 });
+    setAttribute("color", { 2, normals, 3 });
+    setAttribute("uv", { 3, uvs, 2 });
+    setIndices(indices);
+}
 
 void BufferGeometry::setAttribute(const std::string& name, VertexAttribute attribute) {
 	if (attributes.find(name) != attributes.end()) {
