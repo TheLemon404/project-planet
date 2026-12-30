@@ -62,11 +62,12 @@ void App::init(const char *windowTitle) {
 	std::shared_ptr<Shader> fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.frag.spv");
 
 	manifold::Manifold sphere = manifold::Manifold::Sphere(3.0f, {.segments = 16});
+	manifold::Manifold cube = manifold::Manifold::Cube({2.0f, 2.0f, 10.0f}, true);
 	cube = cube.Translate({0, -2.0f, 0.0f});
 	manifold::Manifold combined = cube - sphere;
 
 	testGeo = std::make_shared<BufferGeometry>(context.renderer.getContext());
-	testGeo->fromManifold(combined);
+	testGeo->fromManifold(combined, 45.0f);
 
 	mesh = scene.createEntity("Mesh");
 	scene.addComponent<Transform>(mesh);

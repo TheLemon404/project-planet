@@ -5,10 +5,10 @@
 
 using namespace Engine;
 
-void BufferGeometry::fromManifold(manifold::Manifold& manifold) {
+void BufferGeometry::fromManifold(manifold::Manifold& manifold, float normalScale) {
     ENGINE_ASSERT(manifold.NumVert() > 0);
 
-    manifold = manifold.CalculateNormals(0);
+    manifold = manifold.CalculateNormals(normalScale);
     manifold::MeshGL glMesh = manifold.GetMeshGL();
 
     std::vector<float> vertices(glMesh.NumVert() * 3);

@@ -9,6 +9,7 @@
 #include "context.hpp"
 #include "geometry.hpp"
 #include "pipeline.hpp"
+#include "texture.hpp"
 
 
 namespace Engine {
@@ -22,7 +23,7 @@ class Renderer {
   const RendererSettings settings;
   RendererContext context;
 
-  SDL_GPUTexture* depthTexture = nullptr;
+  GPUTexture depthTexture;
   uint32_t depthTextureWidth = 0;
   uint32_t depthTextureHeight = 0;
 
@@ -32,7 +33,7 @@ class Renderer {
 
 public:
   Renderer(const RendererSettings settings)
-      : settings(settings), context({nullptr, nullptr}) {};
+      : settings(settings), context({nullptr, nullptr}), depthTexture(context) {};
 
   void init(SDL_Window *window);
   void render(Scene& scene);

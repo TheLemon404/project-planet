@@ -6,6 +6,7 @@
 #include "pipeline.hpp"
 #include "shader.hpp"
 #include "../core/logging.hpp"
+#include "texture.hpp"
 
 #include <stdio.h>
 
@@ -49,8 +50,8 @@ void Renderer::init(SDL_Window *window) {
 
 	ENGINE_ASSERT(SDL_ClaimWindowForGPUDevice(context.device, context.window));
 
-	SDL_GPUTextureFormat depthFormat = getSupportedDepthFormat(context.device);
-	ENGINE_ASSERT(depthFormat != SDL_GPU_TEXTUREFORMAT_INVALID);
+	depthTexture.format = getSupportedDepthFormat(context.device);
+	ENGINE_ASSERT(depthTexture.format != SDL_GPU_TEXTUREFORMAT_INVALID);
 }
 
 void Renderer::render(Scene& scene) {
@@ -59,37 +60,32 @@ void Renderer::render(Scene& scene) {
 
 	SDL_GPUCommandBuffer *commandBuffer = SDL_AcquireGPUCommandBuffer(context.device);
 
-	SDL_GPUTexture* swapchainTexture = nullptr;
-	uint32_t width, height;
-	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, context.window, &swapchainTexture, &width, &height);
-	if (!swapchainTexture) {
+	GPUTexture swapchainTexture = {context};
+	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, context.window, &swapchainTexture.handle, &swapchainTexture.width, &swapchainTexture.height);
+	if (!swapchainTexture.handle) {
 		SDL_SubmitGPUCommandBuffer(commandBuffer);
 		return;
 	}
 
 	SDL_GPUTextureFormat depthFormat = getSupportedDepthFormat(context.device);
 
-	if (!depthTexture || width != depthTextureWidth || height != depthTextureHeight) {
-		if (depthTexture) {
-			SDL_ReleaseGPUTexture(context.device, depthTexture);
-		}
+	if (!depthTexture.handle || swapchainTexture.width != depthTextureWidth || swapchainTexture.height != depthTextureHeight) {
+	    depthTexture.dispose();
 		SDL_GPUTextureCreateInfo depthTextureInfo = {
 		    .type = SDL_GPU_TEXTURETYPE_2D,
 			.format = depthFormat,
 			.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET,
-			.width = width,
-			.height = height,
+			.width = swapchainTexture.width,
+			.height = swapchainTexture.height,
 			.layer_count_or_depth = 1,
 			.num_levels = 1
 		};
-		depthTexture = SDL_CreateGPUTexture(context.device, &depthTextureInfo);
-		depthTextureWidth = width;
-		depthTextureHeight = height;
+		depthTexture = std::move(GPUTexture(context, SDL_CreateGPUTexture(context.device, &depthTextureInfo), swapchainTexture.width, swapchainTexture.height));
 
-		ENGINE_ASSERT(depthTexture);
+		ENGINE_ASSERT(depthTexture.handle);
 	}
 
-	if (width == 0 || height == 0) {
+	if (swapchainTexture.width == 0 || swapchainTexture.height == 0) {
 		SDL_SubmitGPUCommandBuffer(commandBuffer);
 		return;
 	}
@@ -103,7 +99,7 @@ void Renderer::render(Scene& scene) {
 	depthStencilTargetInfo.stencil_load_op = SDL_GPU_LOADOP_CLEAR;
 	depthStencilTargetInfo.stencil_store_op = SDL_GPU_STOREOP_STORE;
 	depthStencilTargetInfo.cycle = true;
-	depthStencilTargetInfo.texture = depthTexture;
+	depthStencilTargetInfo.texture = depthTexture.handle;
 
 	SDL_GPUColorTargetInfo colorTargetInfo{};
 	colorTargetInfo.clear_color = {
@@ -114,7 +110,7 @@ void Renderer::render(Scene& scene) {
 	};
 	colorTargetInfo.load_op = SDL_GPU_LOADOP_CLEAR;
 	colorTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
-	colorTargetInfo.texture = swapchainTexture;
+	colorTargetInfo.texture = swapchainTexture.handle;
 
 	SDL_GPURenderPass* renderPass = SDL_BeginGPURenderPass(commandBuffer, &colorTargetInfo, 1, &depthStencilTargetInfo);
 	if (!renderPass) {
@@ -132,7 +128,7 @@ void Renderer::render(Scene& scene) {
 		camera = &orthoCam;
 	}
 
-	camera->updateAspect((float)width / (float)height);
+	camera->updateAspect((float)swapchainTexture.width / (float)swapchainTexture.height);
 
 	for (auto& entity : scene.getRegistry().view<Mesh>()) {
 		Mesh& mesh = scene.getRegistry().get<Mesh>(entity);
@@ -183,6 +179,8 @@ void Renderer::dispose() {
 		entry.second->dispose();
 	}
 	pipelineCache.clear();
+
+	depthTexture.dispose();
 
 	if (context.device) {
 		SDL_DestroyGPUDevice(context.device);

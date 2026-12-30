@@ -47,7 +47,7 @@ public:
 	BufferGeometry(RendererContext& rendererContext) : rendererContext(rendererContext) {}
 	~BufferGeometry() { dispose(); }
 
-	void fromManifold(manifold::Manifold& manifold);
+	void fromManifold(manifold::Manifold& manifold, float normalScale = 0.0f);
 
 	std::map<std::string, VertexAttribute>& getAttributes() { return attributes; }
 	std::map<std::string, GPUBuffer>& getGPUBuffers() { return attributeBuffers; }
