@@ -15,41 +15,6 @@
 #include <spdlog.h>
 #include <stdio.h>
 
-// a list of vertices
-static std::vector<float> verts = {
-    -0.5f, -0.5f, 0.0f,  // 0: Bottom-Left
-     0.5f, -0.5f, 0.0f,  // 1: Bottom-Right
-     0.5f,  0.5f, 0.0f,  // 2: Top-Right
-    -0.5f,  0.5f, 0.0f   // 3: Top-Left
-};
-
-static std::vector<float> colors = {
-    1.0f, 0.0f, 0.0f, 1.0f,
-    1.0f, 1.0f, 0.0f, 1.0f,
-    1.0f, 0.0f, 1.0f, 1.0f,
-    1.0f, 1.0f, 1.0f, 1.0f
-};
-
-static std::vector<float> uvs = {
-    0.0f, 0.0f,
-    1.0f, 0.0f,
-    1.0f, 1.0f,
-    0.0f, 1.0f
-};
-
-static std::vector<float> normals = {
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 1.0f
-};
-
-
-static std::vector<uint32_t> indices = {
-    0, 1, 2,  // First triangle (Bottom-Left -> Bottom-Right -> Top-Right)
-    2, 3, 0   // Second triangle (Top-Right -> Top-Left -> Bottom-Left)};
-};
-
 void App::init(const char *windowTitle) {
 	INIT_LOGGING();
 	ENGINE_LOG_INFO("Starting Application {}", windowTitle);
@@ -76,13 +41,17 @@ void App::init(const char *windowTitle) {
 
 	PerspectiveCamera& cam = scene.addComponent<PerspectiveCamera>(scene.createEntity());
 	cam.position.z = -10.0f;
+
+	scene.init();
 }
 
 void App::iterate() {
+    scene.preDraw();
     Entity e = scene.getEntityByName("Mesh");
     Transform& transform = scene.getComponent<Transform>(e);
     transform.rotation = glm::rotate(transform.rotation, glm::radians(1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 	context.renderer.render(scene);
+    scene.postDraw();
 }
 
 SDL_AppResult App::handleEvent(SDL_Event &event) {
@@ -93,6 +62,8 @@ SDL_AppResult App::handleEvent(SDL_Event &event) {
 }
 
 void App::close() {
+	scene.end();
+
 	testGeo->dispose();
 	context.renderer.dispose();
 	SDL_DestroyWindow(context.window);

@@ -5,15 +5,22 @@
 
 #include "entity.hpp"
 #include "entt/entity/fwd.hpp"
+#include "system.hpp"
 
 namespace Engine {
 
 class Scene {
 private:
     std::unordered_map<std::string, Entity> namedEntities;
+    std::unordered_map<size_t, std::shared_ptr<System>> systems;
     entt::registry registry;
 
 public:
+    void init();
+    void preDraw();
+    void postDraw();
+    void end();
+
     Entity createEntity(std::string name = "") {
         entt::entity e = registry.create();
         Entity entity = { e, this, name };
@@ -62,6 +69,27 @@ public:
     template<typename T>
     void removeComponent(Entity entity) {
         registry.remove<T>(entity.getHandle());
+    }
+
+    template<typename T, typename... Args>
+    void addSystem(std::string name, Args&&... args) {
+        systems.emplace(typeid(T).hash_code(), std::make_shared<T>(std::forward<Args>(args)...));
+    }
+
+    template<typename T>
+    void removeSystem() {
+        systems.erase(typeid(T).hash_code());
+    }
+
+    template<typename T>
+    T& getSystem() {
+        ENGINE_ASSERT(hasSystem<T>());
+        return systems.at(typeid(T).hash_code());
+    }
+
+    template<typename T>
+    bool hasSystem() {
+        return systems.contains(typeid(T).hash_code());
     }
 
     entt::registry& getRegistry() {
