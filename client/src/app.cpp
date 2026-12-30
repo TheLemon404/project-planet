@@ -9,6 +9,7 @@
 #include "engine/graphics/renderer.hpp"
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/camera.hpp"
+#include "game/systems/planet.hpp"
 
 #include <manifold/manifold.h>
 #include <memory>
@@ -41,6 +42,8 @@ void App::init(const char *windowTitle) {
 
 	PerspectiveCamera& cam = scene.addComponent<PerspectiveCamera>(scene.createEntity());
 	cam.position.z = -10.0f;
+
+	scene.addSystem<Game::PlanetSystem>();
 
 	scene.init();
 }

@@ -72,7 +72,7 @@ public:
     }
 
     template<typename T, typename... Args>
-    void addSystem(std::string name, Args&&... args) {
+    void addSystem(Args&&... args) {
         systems.emplace(typeid(T).hash_code(), std::make_shared<T>(std::forward<Args>(args)...));
     }
 

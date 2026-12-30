@@ -4,24 +4,24 @@ using namespace Engine;
 
 void Scene::init() {
     for (auto& [hash, system] : systems) {
-        system->init();
+        system->init(registry);
     }
 }
 
 void Scene::preDraw() {
     for (auto& [hash, system] : systems) {
-        system->preDraw();
+        system->preDraw(registry);
     }
 }
 
 void Scene::postDraw() {
     for (auto& [hash, system] : systems) {
-        system->postDraw();
+        system->postDraw(registry);
     }
 }
 
 void Scene::end() {
     for (auto& [hash, system] : systems) {
-        system->end();
+        system->end(registry);
     }
 }
