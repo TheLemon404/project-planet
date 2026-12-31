@@ -80,7 +80,8 @@ void Renderer::render(Scene& scene) {
 			.layer_count_or_depth = 1,
 			.num_levels = 1
 		};
-		depthTexture = std::move(GPUTexture(context, SDL_CreateGPUTexture(context.device, &depthTextureInfo), swapchainTexture.width, swapchainTexture.height));
+		depthTexture = std::move(GPUTexture(context, SDL_CreateGPUTexture(context.device, &depthTextureInfo),
+			swapchainTexture.width, swapchainTexture.height, GPUTexture::getChannels(depthFormat)));
 
 		ENGINE_ASSERT(depthTexture.handle);
 	}

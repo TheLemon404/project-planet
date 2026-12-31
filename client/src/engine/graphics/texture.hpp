@@ -6,11 +6,13 @@ namespace Engine {
 
 class GPUTexture {
     RendererContext& context;
+    SDL_GPUTransferBuffer* transferBuffer = nullptr;
+    void createTransferBuffer();
 
 public:
     SDL_GPUTexture* handle = nullptr;
     SDL_GPUTextureFormat format = SDL_GPUTextureFormat::SDL_GPU_TEXTUREFORMAT_A8_UNORM;
-    uint32_t width = 0, height = 0;
+    uint32_t width = 0, height = 0, channels = 4;
 
     GPUTexture(const GPUTexture& other) = delete;
     GPUTexture& operator=(const GPUTexture& other) = delete;
@@ -26,9 +28,13 @@ public:
         return *this;
     }
 
-    GPUTexture(RendererContext& context) : context(context) {}
-    GPUTexture(RendererContext& context, SDL_GPUTexture* handle, uint32_t width, uint32_t height) : context(context), handle(handle), width(width), height(height) {}
+    static uint32_t getChannels(SDL_GPUTextureFormat format);
+
+    GPUTexture(RendererContext& context);
+    GPUTexture(RendererContext& context, SDL_GPUTexture* handle, uint32_t width, uint32_t height, uint32_t channels);
     ~GPUTexture() = default;
+
+    void upload(void* data, uint32_t width, uint32_t height, uint32_t channels);
 
     void dispose();
 };

@@ -21,7 +21,6 @@ public:
 		other.handle = nullptr;
 		other.transferBuffer = nullptr;
 	}
-	~GPUBuffer();
 
 	void upload(void* data, size_t size);
 	void release();

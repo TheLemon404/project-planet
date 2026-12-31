@@ -22,10 +22,6 @@ GPUBuffer::GPUBuffer(size_t size, RendererContext& rendererContext, SDL_GPUBuffe
 	ENGINE_ASSERT(transferBuffer);
 }
 
-GPUBuffer::~GPUBuffer() {
-	release();
-}
-
 void GPUBuffer::upload(void* data, size_t size) {
 	void* gpuAllocatedData = SDL_MapGPUTransferBuffer(rendererContext.device, transferBuffer, false);
 	ENGINE_ASSERT(gpuAllocatedData);
