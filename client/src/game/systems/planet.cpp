@@ -19,8 +19,7 @@ void PlanetSystem::init(entt::registry& reg) {
         geometry->fromManifold(combined);
 
         reg.emplace<Transform>(entity);
-        Engine::Mesh& mComp = reg.emplace<Mesh>(entity, Mesh(geometry, {material}));
-        mComp.getMaterials()[0]->setBuiltinTransformData();
+        reg.emplace<Mesh>(entity, Mesh(geometry, {material}));
     }
 }
 
@@ -35,4 +34,7 @@ void PlanetSystem::postDraw(entt::registry& reg) {
 }
 
 void PlanetSystem::end(entt::registry& reg) {
+    for (entt::entity planet : reg.view<Planet>()) {
+        reg.get<Mesh>(planet).disposeResources();
+    }
 }
