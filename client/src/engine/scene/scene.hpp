@@ -1,6 +1,7 @@
 #pragma once
 
 #include <entt/entt.hpp>
+#include <memory>
 #include "../core/transform.hpp"
 
 #include "entity.hpp"
@@ -72,8 +73,9 @@ public:
     }
 
     template<typename T, typename... Args>
-    void addSystem(Args&&... args) {
+    T& addSystem(Args&&... args) {
         systems.emplace(typeid(T).hash_code(), std::make_shared<T>(std::forward<Args>(args)...));
+        return *std::static_pointer_cast<T>(systems.at(typeid(T).hash_code()));
     }
 
     template<typename T>
@@ -84,7 +86,7 @@ public:
     template<typename T>
     T& getSystem() {
         ENGINE_ASSERT(hasSystem<T>());
-        return systems.at(typeid(T).hash_code());
+        return *std::static_pointer_cast<T>(systems.at(typeid(T).hash_code()));
     }
 
     template<typename T>

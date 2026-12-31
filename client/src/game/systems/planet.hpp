@@ -1,12 +1,17 @@
 #pragma once
 
 #include "../../engine/scene/system.hpp"
+#include "../../app.hpp"
 #include <entt/entt.hpp>
 
 namespace Game {
 
 class PlanetSystem : public Engine::System {
+    AppContext& context;
+
 public:
+    PlanetSystem(AppContext& context) : context(context) {}
+
     void init(entt::registry& reg) override;
     void preDraw(entt::registry& reg) override;
     void postDraw(entt::registry& reg) override;
@@ -15,7 +20,7 @@ public:
 
 struct Planet {
 public:
-
+    float radius = 1.0f;
 };
 
 }

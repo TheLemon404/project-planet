@@ -2,7 +2,6 @@
 
 #include "SDL3/SDL_init.h"
 #include "engine/graphics/renderer.hpp"
-#include "engine/scene/entity.hpp"
 #include <SDL3/SDL.h>
 
 using namespace Engine;
@@ -16,8 +15,6 @@ class App {
 private:
   AppContext context;
   Scene scene;
-  Entity mesh;
-  std::shared_ptr<BufferGeometry> testGeo;
 
 public:
   App() : context({nullptr, Renderer({})}) {};
