@@ -18,8 +18,8 @@ private:
 
 public:
     void init();
-    void preDraw();
-    void postDraw();
+    void preDraw(Time& time);
+    void postDraw(Time& time);
     void end();
 
     Entity createEntity(std::string name = "") {

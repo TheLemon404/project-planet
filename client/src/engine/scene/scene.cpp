@@ -8,15 +8,15 @@ void Scene::init() {
     }
 }
 
-void Scene::preDraw() {
+void Scene::preDraw(Time& time) {
     for (auto& [hash, system] : systems) {
-        system->preDraw(registry);
+        system->preDraw(registry, time);
     }
 }
 
-void Scene::postDraw() {
+void Scene::postDraw(Time& time) {
     for (auto& [hash, system] : systems) {
-        system->postDraw(registry);
+        system->postDraw(registry, time);
     }
 }
 

@@ -13,21 +13,21 @@ void PlanetSystem::init(entt::registry& reg) {
 
         manifold::Manifold sphere = manifold::Manifold::Sphere(3.0f, {.segments = 64});
 
-        geometry->fromManifold(sphere, 45.0f);
+        geometry->fromManifold(sphere);
 
         reg.emplace<Transform>(entity);
         reg.emplace<Mesh>(entity, Mesh(geometry, {material}));
     }
 }
 
-void PlanetSystem::preDraw(entt::registry& reg) {
+void PlanetSystem::preDraw(entt::registry& reg, Time& time) {
     for (entt::entity planet : reg.view<Planet>()) {
         Transform& transform = reg.get<Transform>(planet);
-        transform.rotation = glm::rotate(transform.rotation, 0.1f, glm::vec3(0.0f, 1.0f, 0.0f));
+        transform.rotation = glm::rotate(transform.rotation, 1.0f * (float)time.getDeltaTime(), glm::vec3(0.0f, 1.0f, 0.0f));
     }
 }
 
-void PlanetSystem::postDraw(entt::registry& reg) {
+void PlanetSystem::postDraw(entt::registry& reg, Time& time) {
 }
 
 void PlanetSystem::end(entt::registry& reg) {

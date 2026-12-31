@@ -13,8 +13,8 @@ public:
     PlanetSystem(AppContext& context) : context(context) {}
 
     void init(entt::registry& reg) override;
-    void preDraw(entt::registry& reg) override;
-    void postDraw(entt::registry& reg) override;
+    void preDraw(entt::registry& reg, Time& time) override;
+    void postDraw(entt::registry& reg, Time& time) override;
     void end(entt::registry& reg) override;
 };
 

@@ -1,6 +1,7 @@
 #include "app.hpp"
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
+#include "SDL3/SDL_timer.h"
 #include "SDL3/SDL_video.h"
 #include "common.h"
 #include "engine/core/logging.hpp"
@@ -24,6 +25,8 @@ void App::init(const char *windowTitle) {
 	SDL_CreateWindow(windowTitle, 800, 600, SDL_WINDOW_RESIZABLE);
 	context.renderer.init(context.window);
 
+	applicationTime.setFrequency(static_cast<double>(SDL_GetPerformanceFrequency()));
+
 	std::shared_ptr<Shader> vertexShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.vert.spv");
 	std::shared_ptr<Shader> fragmentShader = Shader::getOrCreate(context.renderer.getContext(), "assets/shaders/flat.frag.spv");
 
@@ -38,9 +41,11 @@ void App::init(const char *windowTitle) {
 }
 
 void App::iterate() {
-    scene.preDraw();
+	applicationTime.update(SDL_GetPerformanceCounter());
+
+    scene.preDraw(applicationTime);
 	context.renderer.render(scene);
-    scene.postDraw();
+    scene.postDraw(applicationTime);
 }
 
 SDL_AppResult App::handleEvent(SDL_Event &event) {
