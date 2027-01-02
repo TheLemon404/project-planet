@@ -2,12 +2,15 @@
 
 #include "../../engine/scene/system.hpp"
 #include "../../app.hpp"
+#include "manifold/manifold.h"
 #include <entt/entt.hpp>
 
 namespace Game {
 
 class PlanetSystem : public Engine::System {
     AppContext& context;
+
+    manifold::Manifold warpAroundCenter(manifold::Manifold& manifold, glm::vec3 center, float radius);
 
 public:
     PlanetSystem(AppContext& context) : context(context) {}

@@ -24,14 +24,19 @@ public:
 
     Entity createEntity(std::string name = "") {
         entt::entity e = registry.create();
-        Entity entity = { e, this, name };
+        Entity entity = { e, this };
         if (!name.empty()) namedEntities[name] = entity;
         return entity;
     }
 
     void remove(Entity& entity) {
         registry.destroy(entity.getHandle());
-        if (!entity.getName().empty()) namedEntities.erase(entity.getName());
+        for (auto it = namedEntities.begin(); it != namedEntities.end(); ++it) {
+            if (it->second.getHandle() == entity.getHandle()) {
+                namedEntities.erase(it);
+                break;
+            }
+        }
     }
 
     Entity getEntityByName(std::string name) {

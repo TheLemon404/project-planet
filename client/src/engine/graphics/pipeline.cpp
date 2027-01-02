@@ -10,8 +10,8 @@ using namespace Engine;
 
 RenderPipeline::RenderPipeline(RendererContext& rendererContext, BufferGeometry& geometry, std::shared_ptr<Shader> vertexShader, std::shared_ptr<Shader> fragmentShader, PipelineSettings settings) : rendererContext(rendererContext) {
     SDL_GPURasterizerState rasterizerState{};
-    rasterizerState.fill_mode = SDL_GPU_FILLMODE_FILL;
-    rasterizerState.cull_mode = SDL_GPU_CULLMODE_BACK;
+    rasterizerState.fill_mode = settings.fillMode;
+    rasterizerState.cull_mode = settings.cullMode;
     rasterizerState.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
 
 	SDL_GPUGraphicsPipelineCreateInfo pipelineInfo{};

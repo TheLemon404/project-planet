@@ -4,7 +4,6 @@
 #include "SDL3/SDL_stdinc.h"
 #include "../core/logging.hpp"
 
-#include <array>
 #include <memory>
 #include <spirv_reflect.h>
 #include <cstdint>
@@ -110,6 +109,7 @@ void Shader::clearShaderCache() {
 
 void Shader::dispose() {
 	if(handle) {
+		ENGINE_LOG_INFO("Shader disposed: {}", shaderPath);
 		SDL_ReleaseGPUShader(rendererContext.device, handle);
 		handle = nullptr;
 	}
