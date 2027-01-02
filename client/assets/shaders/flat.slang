@@ -15,5 +15,5 @@ VSOutput vertexMain(VSInput input) {
 
 [shader("fragment")]
 float4 fragmentMain(VSOutput input) {
-	return float4(input.normal, 1.0f);
+	return float4(input.normal + 1.0f, 1.0f);
 }

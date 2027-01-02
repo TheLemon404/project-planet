@@ -40,25 +40,14 @@ void PlanetSystem::init(entt::registry& reg) {
         manifold::Manifold sphere = manifold::Manifold::Sphere(3.0f, {.segments = 64});
 
         manifold::Manifold planet = sphere;
-        std::ifstream brush("assets/meshes/planet/brushes/mountain.obj");
-        manifold::Manifold mountainBrush = manifold::ReadOBJ(brush);
-        mountainBrush = mountainBrush.Scale({0.15, 0.15, 0.15});
-        mountainBrush = mountainBrush.Translate({0, 3.0f, 0});
-        mountainBrush = warpAroundCenter(mountainBrush, transform.position, planetComponent.radius);
 
-        for (size_t i = 0; i < 7; i++) {
-            mountainBrush = mountainBrush.Rotate(rand(), rand(), rand());
-            planet += mountainBrush;
-        }
-
-        brush.close();
-        brush = std::ifstream("assets/meshes/planet/brushes/crack_brush_01.obj");
+        std::ifstream brush("assets/meshes/planet/brushes/crack_brush_01.obj");
         manifold::Manifold crackBrush = manifold::ReadOBJ(brush);
-        crackBrush = crackBrush.Scale({0.05, 0.1, 0.05});
-        crackBrush = crackBrush.Translate({0, 3.5f, 0});
+        crackBrush = crackBrush.Scale({0.05, 0.3, 0.05});
+        crackBrush = crackBrush.Translate({0, 4.0f, 0});
         crackBrush = warpAroundCenter(crackBrush, transform.position, planetComponent.radius);
 
-        for (size_t i = 0; i < 7; i++) {
+        for (size_t i = 0; i < 8; i++) {
             crackBrush = crackBrush.Rotate(rand(), rand(), rand());
             planet -= crackBrush;
         }
